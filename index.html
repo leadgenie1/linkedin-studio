@@ -1,0 +1,1209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
+  <script>
+    try {
+      const saved = localStorage.getItem("lg-color-scheme");
+      if (saved === "light" || saved === "dark") {
+        document.querySelector('meta[name="color-scheme"]').content = saved;
+      }
+    } catch (_) {}
+  </script>
+  <title>LeadGenie — LinkedIn Approval Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600;700&family=Geist:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
+  <style>
+    /* === LEADGENIE.IN DESIGN TOKENS (Native light-dark() + color-scheme) === */
+    :root {
+      color-scheme: light dark;
+      --bg: light-dark(#f7f7f7, #0a0a0a);
+      --surface: light-dark(#ffffff, #141414);
+      --card: light-dark(#ffffff, #1a1a1a);
+      --card-subtle: light-dark(#f4f4f5, #121212);
+      --fg: light-dark(#09090b, #fafafa);
+      --muted: light-dark(#71717a, #a1a1a1);
+      --border: light-dark(#e4e4e7, #27272a);
+      --main-blue: #446df6;
+      --blue-soft: light-dark(rgba(68, 109, 246, 0.09), rgba(68, 109, 246, 0.16));
+      --blue-border: light-dark(rgba(68, 109, 246, 0.28), rgba(123, 154, 255, 0.35));
+      --outreach: #80d39b;
+      --outreach-text: light-dark(#15803d, #80d39b);
+      --danger: #d93036;
+      --radius: 12px;
+      --shadow-card: light-dark(0 1px 3px rgba(0, 0, 0, 0.06), 0 1px 3px rgba(0, 0, 0, 0.35));
+
+      &:has(> head > meta[name="color-scheme"][content="dark"]) {
+        color-scheme: dark;
+      }
+      &:has(> head > meta[name="color-scheme"][content="light"]) {
+        color-scheme: light;
+      }
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Geist", -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(ellipse 75% 40% at 50% -10%, rgba(79, 110, 247, 0.10), transparent 65%),
+        linear-gradient(to right, light-dark(rgba(228, 228, 231, 0.45), rgba(39, 39, 42, 0.32)) 1px, transparent 1px),
+        linear-gradient(to bottom, light-dark(rgba(228, 228, 231, 0.45), rgba(39, 39, 42, 0.32)) 1px, transparent 1px);
+      background-size: 100% 100%, 40px 40px, 40px 40px;
+      color: var(--fg);
+      letter-spacing: -0.015em;
+      min-height: 100dvh;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* === TOP HEADER === */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(12px);
+      background: light-dark(rgba(255, 255, 255, 0.86), rgba(10, 10, 10, 0.86));
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 17px;
+      letter-spacing: -0.03em;
+    }
+    .brand-tag {
+      font-family: "Geist Mono", monospace;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--main-blue);
+      background: var(--blue-soft);
+      border: 1px solid var(--blue-border);
+      padding: 2px 8px;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* === BUTTONS & INPUTS === */
+    button, .btn {
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      border-radius: 8px;
+      padding: 8px 14px;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--fg);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.12s ease, border-color 0.15s ease, opacity 0.15s ease;
+    }
+    button:hover:not(:disabled) { border-color: var(--main-blue); }
+    button:active:not(:disabled) { transform: scale(0.98); }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary {
+      background: var(--main-blue);
+      border-color: var(--main-blue);
+      color: #ffffff;
+    }
+    .btn-primary:hover:not(:disabled) { opacity: 0.92; border-color: var(--main-blue); }
+    .btn-success {
+      background: #15803d;
+      border-color: #15803d;
+      color: #ffffff;
+    }
+    .status-pill {
+      font-family: "Geist Mono", monospace;
+      font-size: 11px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+    }
+    .status-pill.connected {
+      color: var(--outreach-text);
+      border-color: rgba(128, 211, 155, 0.5);
+    }
+
+    /* === MAIN LAYOUT === */
+    .shell {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 20px;
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 980px) {
+      .shell { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+    }
+    .panel-head {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .panel-title {
+      font-family: "Geist Mono", monospace;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+    .panel-body { padding: 16px; }
+
+    /* === SIDEBAR TABS & LIST === */
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      padding: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .tab {
+      font-size: 12px;
+      padding: 6px 4px;
+      justify-content: center;
+      border-color: transparent;
+      background: transparent;
+      color: var(--muted);
+    }
+    .tab[aria-selected="true"] {
+      background: var(--blue-soft);
+      color: var(--main-blue);
+      border-color: var(--blue-border);
+    }
+    .post-list {
+      display: flex;
+      flex-direction: column;
+      padding: 8px;
+      gap: 6px;
+      max-height: 70vh;
+      overflow-y: auto;
+    }
+    .post-item {
+      width: 100%;
+      text-align: left;
+      flex-direction: column;
+      align-items: flex-start;
+      padding: 10px 12px;
+      border-radius: 9px;
+      background: transparent;
+      border: 1px solid transparent;
+    }
+    .post-item:hover { background: var(--card-subtle); }
+    .post-item.active {
+      background: var(--blue-soft);
+      border-color: var(--blue-border);
+    }
+    .post-item-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--fg);
+      line-height: 1.35;
+    }
+    .post-item-meta {
+      font-family: "Geist Mono", monospace;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    /* === WORKSPACE (EDITOR + PREVIEW) === */
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 440px);
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 1180px) {
+      .workspace { grid-template-columns: 1fr; }
+    }
+
+    .field { margin-bottom: 14px; }
+    .field label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    textarea, input[type="text"], input[type="password"], select {
+      width: 100%;
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--fg);
+      background: var(--card-subtle);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      line-height: 1.5;
+    }
+    textarea:focus, input:focus, select:focus {
+      outline: 2px solid var(--main-blue);
+      outline-offset: -1px;
+    }
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    /* === LIVE LINKEDIN FEED PREVIEW === */
+    .li-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .li-author {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .li-name { font-size: 14px; font-weight: 700; }
+    .li-sub { font-size: 12px; color: var(--muted); }
+    .li-copy {
+      font-size: 14px;
+      white-space: pre-wrap;
+      word-break: break-word;
+      line-height: 1.5;
+      margin-bottom: 14px;
+    }
+    .li-fold {
+      display: inline-block;
+      font-family: "Geist Mono", monospace;
+      font-size: 11px;
+      color: var(--main-blue);
+      background: var(--blue-soft);
+      padding: 1px 6px;
+      border-radius: 4px;
+      margin: 4px 0;
+    }
+    .li-comment {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: var(--card-subtle);
+      border: 1px solid var(--border);
+      font-size: 12px;
+    }
+    .li-comment-label {
+      font-family: "Geist Mono", monospace;
+      font-size: 10px;
+      color: var(--muted);
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    /* === PIXEL-ACCURATE 4:5 INFOGRAPHIC STAGE (matches renderer/templates) === */
+    .card-stage {
+      aspect-ratio: 4 / 5;
+      width: 100%;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 22px;
+    }
+    .stage-light {
+      background-color: #f7f7f7;
+      background-image:
+        radial-gradient(ellipse 85% 55% at 50% -10%, rgba(79, 110, 247, 0.11), transparent 65%),
+        linear-gradient(to right, rgba(228, 228, 231, 0.55) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(228, 228, 231, 0.55) 1px, transparent 1px);
+      background-size: 100% 100%, 22px 22px, 22px 22px;
+      color: #09090b;
+    }
+    .stage-dark {
+      background-color: #0a0a0a;
+      background-image:
+        radial-gradient(ellipse 80% 50% at 50% -12%, rgba(79, 110, 247, 0.22), transparent 65%),
+        linear-gradient(to right, rgba(39, 39, 42, 0.42) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(39, 39, 42, 0.42) 1px, transparent 1px);
+      background-size: 100% 100%, 22px 22px, 22px 22px;
+      color: #fafafa;
+    }
+    .stage-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(128, 128, 128, 0.25);
+    }
+    .stage-pill {
+      font-family: "Geist Mono", monospace;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    .stage-light .stage-pill { background: rgba(68, 109, 246, 0.08); border: 1px solid rgba(68, 109, 246, 0.25); color: #446df6; }
+    .stage-dark .stage-pill { background: rgba(68, 109, 246, 0.16); border: 1px solid rgba(123, 154, 255, 0.35); color: #a5b8ff; }
+    .stage-headline {
+      font-family: "Instrument Serif", Georgia, serif;
+      font-size: 30px;
+      line-height: 1.02;
+      font-weight: 400;
+      margin-top: 14px;
+    }
+    .stage-sub {
+      font-size: 12px;
+      line-height: 1.4;
+      margin-top: 8px;
+      opacity: 0.72;
+    }
+    .stage-points {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin: 12px 0;
+    }
+    .stage-pt {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      padding: 9px 11px;
+      border-radius: 8px;
+      font-size: 11px;
+      line-height: 1.35;
+      background: #ffffff;
+      border: 1px solid #e4e4e7;
+      color: #09090b;
+    }
+    .stage-pt-num {
+      font-family: "Geist Mono", monospace;
+      font-size: 10px;
+      font-weight: 700;
+      color: #446df6;
+      background: rgba(68, 109, 246, 0.10);
+      padding: 2px 6px;
+      border-radius: 5px;
+      flex-shrink: 0;
+    }
+    .stage-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin: 12px 0;
+      flex: 1;
+    }
+    .stage-col {
+      background: #1a1a1a;
+      border: 1px solid #27272a;
+      border-radius: 8px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      font-size: 10.5px;
+      line-height: 1.35;
+      color: #fafafa;
+    }
+    .stage-col-old { border-top: 3px solid #d93036; }
+    .stage-col-new { border-top: 3px solid #80d39b; }
+    .stage-col-title {
+      font-family: "Geist Mono", monospace;
+      font-size: 9px;
+      font-weight: 700;
+      padding-bottom: 5px;
+      border-bottom: 1px solid #27272a;
+    }
+    .stage-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 10px;
+      border-top: 1px solid rgba(128, 128, 128, 0.25);
+      font-family: "Geist Mono", monospace;
+      font-size: 10px;
+      opacity: 0.85;
+    }
+
+    /* === ACTION BANNER === */
+    .banner {
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      margin-bottom: 14px;
+      border: 1px solid var(--blue-border);
+      background: var(--blue-soft);
+      display: none;
+    }
+    .banner.show { display: block; }
+    .banner.error { border-color: rgba(217, 48, 54, 0.45); background: rgba(217, 48, 54, 0.10); color: var(--danger); }
+    .banner.success { border-color: rgba(128, 211, 155, 0.5); background: rgba(21, 128, 61, 0.12); color: var(--outreach-text); }
+
+    /* === NATIVE MODAL DIALOG (Modern Web Guidance) === */
+    dialog {
+      margin: auto;
+      padding: 0;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--card);
+      color: var(--fg);
+      width: min(480px, calc(100vw - 32px));
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+    }
+    dialog:modal { overscroll-behavior: contain; }
+    dialog::backdrop {
+      background: rgba(0, 0, 0, 0.55);
+      backdrop-filter: blur(3px);
+      overflow: hidden;
+      overscroll-behavior: contain;
+    }
+    .dialog-inner { padding: 20px; }
+    .dialog-title { font-size: 18px; font-weight: 700; margin-bottom: 6px; }
+    .dialog-desc { font-size: 13px; color: var(--muted); margin-bottom: 16px; }
+    .dialog-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <svg width="28" height="28" viewBox="0 0 130 130" fill="none" aria-hidden="true">
+          <g clip-path="url(#lg_nav_clip)">
+            <rect x="10" y="10" width="110" height="110" rx="55" fill="#071029"/>
+            <rect x="14" y="14.5" width="102" height="102" rx="51" fill="url(#lg_nav_bg)"/>
+            <path d="M89.772 50.7944L83.9505 41.1733L73.7237 47.3614M83.9505 41.1733L80.4276 55.8052" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M15.8082 106.239L31.0325 117.839C31.0325 117.839 41.4103 131.551 46.3998 130.804C52.3871 129.908 70.1916 124.032 72.8897 115.077C76.1399 104.289 56.562 96.2839 55.1723 85.0669C54.6817 81.1076 55.1723 74.7428 61.0951 72.521C64.8146 71.1258 72.16 70.4748 75.0695 68.5359C79.2141 65.7739 80.5656 60.1067 81.464 57.0441C83.1948 51.1439 83.1948 45.2443 81.7199 48.1945C80.2454 51.144 78.2821 59.9959 73.1934 63.3538C69.9129 65.5185 62.5009 64.1026 57.0164 65.808C54.2716 66.6615 48.6009 69.7908 45.7797 73.9726C43.2201 77.7667 43.3374 82.4855 43.8916 86.0633C45.2199 94.6383 49.5883 95.708 46.3998 102.765C41.226 109.764 15.8082 106.239 15.8082 106.239Z" fill="url(#lg_nav_fg)"/>
+          </g>
+          <defs>
+            <linearGradient id="lg_nav_bg" x1="65" y1="116.5" x2="65" y2="14.5" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#071029"/><stop offset="1" stop-color="#373C92"/>
+            </linearGradient>
+            <linearGradient id="lg_nav_fg" x1="90.5691" y1="36.3951" x2="25.5843" y2="128.811" gradientUnits="userSpaceOnUse">
+              <stop offset="0.120192" stop-color="white"/><stop offset="1" stop-color="#B6D1FF"/>
+            </linearGradient>
+            <clipPath id="lg_nav_clip"><rect x="10" y="10" width="110" height="110" rx="55" fill="white"/></clipPath>
+          </defs>
+        </svg>
+        <span>LeadGenie</span>
+        <span class="brand-tag">LinkedIn Studio</span>
+      </div>
+      <div class="toolbar">
+        <span id="connStatus" class="status-pill">GitHub: Not Connected</span>
+        <button type="button" id="btnRefresh">Refresh</button>
+        <button type="button" id="btnSettings">GitHub Settings</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="shell">
+    <!-- Left Sidebar: Drafts / Queue / Published -->
+    <aside class="panel">
+      <div class="tabs" role="tablist" aria-label="Post lists">
+        <button type="button" class="tab" role="tab" aria-selected="true" data-tab="drafts">Drafts (<span id="count-drafts">0</span>)</button>
+        <button type="button" class="tab" role="tab" aria-selected="false" data-tab="queued">Queue (<span id="count-queued">0</span>)</button>
+        <button type="button" class="tab" role="tab" aria-selected="false" data-tab="published">Live (<span id="count-published">0</span>)</button>
+      </div>
+      <div id="postList" class="post-list"></div>
+    </aside>
+
+    <!-- Right Main Workspace -->
+    <section class="workspace">
+      <!-- Editor & Controls -->
+      <div class="panel">
+        <div class="panel-head">
+          <span class="panel-title" id="editorHeading">Draft Review &amp; Approval</span>
+          <span id="charCount" class="status-pill">0 / 3000</span>
+        </div>
+        <div class="panel-body">
+          <div id="statusBanner" class="banner" role="status" aria-live="polite"></div>
+
+          <div class="field">
+            <label for="postText"><span>LinkedIn Post Copy</span><span id="foldHint">First ~210 chars show before "see more"</span></label>
+            <textarea id="postText" rows="10" placeholder="Select a draft on the left..."></textarea>
+          </div>
+
+          <div class="field">
+            <label for="firstComment"><span>Optional First Comment (dropped after publishing)</span></label>
+            <textarea id="firstComment" rows="2"></textarea>
+          </div>
+
+          <div class="row-2 field">
+            <div>
+              <label for="includeInfographic"><span>Attach Infographic</span></label>
+              <select id="includeInfographic">
+                <option value="true">Yes — Render 1080×1350 PNG</option>
+                <option value="false">No — Text-only post</option>
+              </select>
+            </div>
+            <div>
+              <label for="templateSelect"><span>leadgenie.in Visual Theme</span></label>
+              <select id="templateSelect">
+                <option value="editorial_light">LeadGenie Light Stone</option>
+                <option value="signal_dark">LeadGenie Dark Studio (Comparison)</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="infographicFields">
+            <div class="row-2 field">
+              <div>
+                <label for="igEyebrow"><span>Card Eyebrow</span></label>
+                <input id="igEyebrow" type="text" />
+              </div>
+              <div>
+                <label for="igHeadline"><span>Card Headline</span></label>
+                <input id="igHeadline" type="text" />
+              </div>
+            </div>
+            <div class="field">
+              <label for="igSubhead"><span>Card Subhead</span></label>
+              <input id="igSubhead" type="text" />
+            </div>
+            <div class="field">
+              <label for="igPoints"><span>Key Points (one per line, max 4)</span></label>
+              <textarea id="igPoints" rows="3"></textarea>
+            </div>
+          </div>
+
+          <div style="display:flex; flex-wrap:wrap; gap:10px; padding-top:8px; border-top:1px solid var(--border); margin-top:12px;">
+            <button type="button" id="btnApprove" class="btn-primary">Approve &amp; Trigger GitHub Actions</button>
+            <button type="button" id="btnApproveNow" class="btn-success">Approve &amp; Publish Immediately</button>
+          </div>
+
+          <!-- Feedback Learning Box -->
+          <div style="margin-top:20px; padding-top:16px; border-top:1px solid var(--border);">
+            <div class="field">
+              <label for="feedbackInput"><span>Teach Gemini (saved to memory/FEEDBACK_MEMORY.md)</span></label>
+              <textarea id="feedbackInput" rows="2" placeholder="e.g. Make hooks punchier, mention agency ROI, avoid questions at the end..."></textarea>
+            </div>
+            <button type="button" id="btnSaveFeedback">Save Feedback to Memory</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Live LinkedIn Feed + Infographic Preview -->
+      <div class="panel">
+        <div class="panel-head">
+          <span class="panel-title">Live LinkedIn Preview</span>
+          <span id="previewBadge" class="status-pill">4:5 Infographic</span>
+        </div>
+        <div class="panel-body">
+          <div class="li-card">
+            <div class="li-author">
+              <svg width="40" height="40" viewBox="0 0 130 130" fill="none" aria-hidden="true">
+                <g clip-path="url(#lg_av_clip)">
+                  <rect x="10" y="10" width="110" height="110" rx="55" fill="#071029"/>
+                  <rect x="14" y="14.5" width="102" height="102" rx="51" fill="url(#lg_av_bg)"/>
+                  <path d="M89.772 50.7944L83.9505 41.1733L73.7237 47.3614M83.9505 41.1733L80.4276 55.8052" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M15.8082 106.239L31.0325 117.839C31.0325 117.839 41.4103 131.551 46.3998 130.804C52.3871 129.908 70.1916 124.032 72.8897 115.077C76.1399 104.289 56.562 96.2839 55.1723 85.0669C54.6817 81.1076 55.1723 74.7428 61.0951 72.521C64.8146 71.1258 72.16 70.4748 75.0695 68.5359C79.2141 65.7739 80.5656 60.1067 81.464 57.0441C83.1948 51.1439 83.1948 45.2443 81.7199 48.1945C80.2454 51.144 78.2821 59.9959 73.1934 63.3538C69.9129 65.5185 62.5009 64.1026 57.0164 65.808C54.2716 66.6615 48.6009 69.7908 45.7797 73.9726C43.2201 77.7667 43.3374 82.4855 43.8916 86.0633C45.2199 94.6383 49.5883 95.708 46.3998 102.765C41.226 109.764 15.8082 106.239 15.8082 106.239Z" fill="url(#lg_av_fg)"/>
+                </g>
+                <defs>
+                  <linearGradient id="lg_av_bg" x1="65" y1="116.5" x2="65" y2="14.5" gradientUnits="userSpaceOnUse">
+                    <stop stop-color="#071029"/><stop offset="1" stop-color="#373C92"/>
+                  </linearGradient>
+                  <linearGradient id="lg_av_fg" x1="90.5691" y1="36.3951" x2="25.5843" y2="128.811" gradientUnits="userSpaceOnUse">
+                    <stop offset="0.120192" stop-color="white"/><stop offset="1" stop-color="#B6D1FF"/>
+                  </linearGradient>
+                  <clipPath id="lg_av_clip"><rect x="10" y="10" width="110" height="110" rx="55" fill="white"/></clipPath>
+                </defs>
+              </svg>
+              <div>
+                <div class="li-name">LeadGenie</div>
+                <div class="li-sub">Autonomous B2B Outbound · Just now</div>
+              </div>
+            </div>
+
+            <div id="previewCopy" class="li-copy"></div>
+            <div id="previewStageWrap"></div>
+            <div id="previewCommentWrap" class="li-comment" style="display:none;">
+              <div class="li-comment-label">First Comment</div>
+              <div id="previewComment"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Native Modal Dialog for GitHub PAT & Theme Settings (Zero Hardcoded Secrets) -->
+  <dialog id="settingsDialog" closedby="any" aria-labelledby="settingsTitle">
+    <form method="dialog" class="dialog-inner" id="settingsForm">
+      <h1 id="settingsTitle" class="dialog-title">Studio Settings</h1>
+      <p class="dialog-desc">
+        Your GitHub token is stored <strong>only in this browser's localStorage</strong> (never committed to code). Create a Fine-Grained PAT for <code>leadgenie1/leadgenie-linkedin-automation</code> with <strong>Contents: Read &amp; Write</strong> and <strong>Actions: Read</strong>.
+      </p>
+
+      <div class="field">
+        <label for="cfgRepo"><span>GitHub Repository</span></label>
+        <input id="cfgRepo" type="text" value="leadgenie1/leadgenie-linkedin-automation" />
+      </div>
+
+      <div class="field">
+        <label for="cfgToken"><span>GitHub Personal Access Token (Fine-Grained PAT)</span></label>
+        <input id="cfgToken" type="password" placeholder="github_pat_..." autocomplete="off" autofocus />
+      </div>
+
+      <div class="field">
+        <label for="cfgTheme"><span>Appearance</span></label>
+        <select id="cfgTheme">
+          <option value="system">System default</option>
+          <option value="light">Light Stone (leadgenie.in)</option>
+          <option value="dark">Dark Studio (leadgenie.in)</option>
+        </select>
+      </div>
+
+      <div class="dialog-actions">
+        <button type="button" id="btnClearToken">Disconnect Token</button>
+        <button type="submit" value="cancel">Cancel</button>
+        <button type="button" id="btnSaveSettings" class="btn-primary">Save Settings</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script>
+    const STATE = {
+      repo: "leadgenie1/leadgenie-linkedin-automation",
+      token: "",
+      tab: "drafts",
+      data: { drafts: [], queued: [], published: [], feedback_memory: "" },
+      selected: null,
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    // Light-dismiss fallback for browsers without native dialog closedby (Safari)
+    if (!("closedBy" in HTMLDialogElement.prototype)) {
+      const outside = (e, dialog) => {
+        const r = dialog.getBoundingClientRect();
+        return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+      };
+      for (const dialog of document.querySelectorAll('dialog[closedby="any"]')) {
+        let pressedOutside = false;
+        dialog.addEventListener("pointerdown", (e) => { pressedOutside = outside(e, dialog); });
+        dialog.addEventListener("pointerup", (e) => { if (pressedOutside && outside(e, dialog)) dialog.close(); });
+      }
+    }
+
+    function applyTheme(mode) {
+      const meta = document.querySelector('meta[name="color-scheme"]');
+      try {
+        if (mode === "light" || mode === "dark") {
+          localStorage.setItem("lg-color-scheme", mode);
+          meta.content = mode;
+        } else {
+          localStorage.removeItem("lg-color-scheme");
+          meta.content = "light dark";
+        }
+      } catch (_) {}
+    }
+
+    function showBanner(msg, type = "info") {
+      const el = $("statusBanner");
+      el.textContent = msg;
+      el.className = "banner show" + (type === "error" ? " error" : type === "success" ? " success" : "");
+    }
+
+    function updateConnBadge() {
+      const badge = $("connStatus");
+      if (STATE.token) {
+        badge.textContent = "GitHub: Connected";
+        badge.classList.add("connected");
+      } else {
+        badge.textContent = "GitHub: Read-Only";
+        badge.classList.remove("connected");
+      }
+    }
+
+    function utf8ToBase64(str) {
+      const bytes = new TextEncoder().encode(str);
+      let bin = "";
+      bytes.forEach((b) => { bin += String.fromCharCode(b); });
+      return btoa(bin);
+    }
+
+    function base64ToUtf8(b64) {
+      const bin = atob(b64.replace(/\n/g, ""));
+      const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
+      return new TextDecoder().decode(bytes);
+    }
+
+    async function ghApi(path, options = {}) {
+      const res = await fetch(`https://api.github.com/repos/${STATE.repo}${path}`, {
+        ...options,
+        headers: {
+          Accept: "application/vnd.github+json",
+          Authorization: `Bearer ${STATE.token}`,
+          "X-GitHub-Api-Version": "2022-11-28",
+          ...(options.headers || {}),
+        },
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.message || `GitHub API error (HTTP ${res.status})`);
+      }
+      return res.json();
+    }
+
+    async function loadDirFromGitHub(dir) {
+      try {
+        const entries = await ghApi(`/contents/${dir}`);
+        const jsons = entries.filter((e) => e.type === "file" && e.name.endsWith(".json"));
+        const items = await Promise.all(
+          jsons.map(async (entry) => {
+            const file = await ghApi(`/contents/${entry.path}`);
+            const parsed = JSON.parse(base64ToUtf8(file.content));
+            parsed.id = parsed.id || entry.name.replace(/\.json$/, "");
+            parsed._filename = entry.name;
+            parsed._sha = file.sha;
+            return parsed;
+          })
+        );
+        return items.sort((a, b) => (b.id > a.id ? 1 : -1));
+      } catch (_) {
+        return [];
+      }
+    }
+
+    async function loadStudioData() {
+      try {
+        if (STATE.token) {
+          const [drafts, queued, published] = await Promise.all([
+            loadDirFromGitHub("posts/drafts"),
+            loadDirFromGitHub("posts/queue"),
+            loadDirFromGitHub("posts/published"),
+          ]);
+          STATE.data = { drafts, queued, published };
+        } else {
+          const res = await fetch("./data/index.json", { cache: "no-store" });
+          if (res.ok) {
+            STATE.data = await res.json();
+          }
+        }
+      } catch (err) {
+        showBanner(`Could not load posts: ${err.message}`, "error");
+      }
+
+      $("count-drafts").textContent = String(STATE.data.drafts.length);
+      $("count-queued").textContent = String(STATE.data.queued.length);
+      $("count-published").textContent = String(STATE.data.published.length);
+      renderList();
+    }
+
+    function renderList() {
+      const list = $("postList");
+      list.replaceChildren();
+      const items = STATE.data[STATE.tab] || [];
+
+      if (items.length === 0) {
+        const empty = document.createElement("div");
+        empty.style.cssText = "padding:16px; font-size:13px; color:var(--muted);";
+        empty.textContent = STATE.tab === "drafts"
+          ? "No pending drafts yet. Gemini will add new drafts here on schedule."
+          : STATE.tab === "queued"
+          ? "Queue is empty. Approved posts appear here while GitHub Actions publishes."
+          : "No published posts archived yet.";
+        list.appendChild(empty);
+        return;
+      }
+
+      if (!STATE.selected || !items.some((i) => i.id === STATE.selected.id)) {
+        STATE.selected = structuredClone(items[0]);
+        populateEditor(STATE.selected);
+      }
+
+      for (const item of items) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "post-item" + (STATE.selected?.id === item.id ? " active" : "");
+
+        const title = document.createElement("div");
+        title.className = "post-item-title";
+        title.textContent = item.title || item.infographic?.headline || item.id;
+
+        const meta = document.createElement("div");
+        meta.className = "post-item-meta";
+        meta.textContent = `${item.pillar || "LeadGenie"} · ${item.include_infographic ? "Infographic" : "Text"}`;
+
+        btn.append(title, meta);
+        btn.addEventListener("click", () => {
+          STATE.selected = structuredClone(item);
+          populateEditor(STATE.selected);
+          renderList();
+        });
+        list.appendChild(btn);
+      }
+    }
+
+    function populateEditor(post) {
+      $("editorHeading").textContent = `${STATE.tab.toUpperCase()} · ${post.id}`;
+      $("postText").value = post.text || "";
+      $("firstComment").value = post.first_comment || "";
+      $("includeInfographic").value = String(Boolean(post.include_infographic));
+      const ig = post.infographic || {};
+      $("templateSelect").value = ig.template || "editorial_light";
+      $("igEyebrow").value = ig.eyebrow || "DELIVERABILITY OS";
+      $("igHeadline").value = ig.headline || "";
+      $("igSubhead").value = ig.subhead || "";
+      $("igPoints").value = (ig.points || []).join("\n");
+      const isEditable = STATE.tab === "drafts";
+      $("btnApprove").disabled = !isEditable;
+      $("btnApproveNow").disabled = !isEditable;
+      renderPreview();
+    }
+
+    function collectEditedPost(approved, jitterSeconds) {
+      const base = STATE.selected ? structuredClone(STATE.selected) : { id: `post-${Date.now()}` };
+      const points = $("igPoints").value.split("\n").map((s) => s.trim()).filter(Boolean).slice(0, 4);
+      base.text = $("postText").value.trim();
+      base.first_comment = $("firstComment").value.trim();
+      base.include_infographic = $("includeInfographic").value === "true";
+      base.approved = approved;
+      base.jitter_max_seconds = jitterSeconds;
+      base.infographic = {
+        ...(base.infographic || {}),
+        template: $("templateSelect").value,
+        eyebrow: $("igEyebrow").value.trim() || "LEADGENIE",
+        headline: $("igHeadline").value.trim() || base.title || "LeadGenie Outbound Playbook",
+        subhead: $("igSubhead").value.trim(),
+        points,
+        handle: "leadgenie.in",
+      };
+      delete base._filename;
+      delete base._sha;
+      return base;
+    }
+
+    function renderPreview() {
+      const text = $("postText").value;
+      $("charCount").textContent = `${text.length} / 3000`;
+      const showIg = $("includeInfographic").value === "true";
+      $("infographicFields").style.display = showIg ? "block" : "none";
+      $("previewBadge").textContent = showIg ? "4:5 Infographic" : "Text Only";
+
+      // Safe copy rendering with ~210-char LinkedIn fold marker
+      const copyEl = $("previewCopy");
+      copyEl.replaceChildren();
+      if (text.length > 210) {
+        copyEl.append(document.createTextNode(text.slice(0, 210)));
+        const fold = document.createElement("span");
+        fold.className = "li-fold";
+        fold.textContent = " …see more fold ";
+        copyEl.append(fold, document.createTextNode(text.slice(210)));
+      } else {
+        copyEl.textContent = text;
+      }
+
+      // First comment preview
+      const comment = $("firstComment").value.trim();
+      $("previewCommentWrap").style.display = comment ? "block" : "none";
+      $("previewComment").textContent = comment;
+
+      // Pixel-accurate 4:5 infographic preview
+      const stageWrap = $("previewStageWrap");
+      stageWrap.replaceChildren();
+      if (!showIg) return;
+
+      const tpl = $("templateSelect").value;
+      const isDark = tpl === "signal_dark";
+      const stage = document.createElement("div");
+      stage.className = `card-stage ${isDark ? "stage-dark" : "stage-light"}`;
+
+      const topBlock = document.createElement("div");
+      const head = document.createElement("div");
+      head.className = "stage-head";
+      const pill = document.createElement("span");
+      pill.className = "stage-pill";
+      pill.textContent = $("igEyebrow").value || "DELIVERABILITY OS";
+      const brand = document.createElement("span");
+      brand.style.cssText = "font-weight:700; font-size:12px;";
+      brand.textContent = "LeadGenie";
+      head.append(pill, brand);
+
+      const h = document.createElement("div");
+      h.className = "stage-headline";
+      h.textContent = $("igHeadline").value || "Your headline appears here";
+      topBlock.append(head, h);
+
+      const subText = $("igSubhead").value.trim();
+      if (subText) {
+        const sub = document.createElement("div");
+        sub.className = "stage-sub";
+        sub.textContent = subText;
+        topBlock.append(sub);
+      }
+
+      const middle = document.createElement("div");
+      const pts = $("igPoints").value.split("\n").map((s) => s.trim()).filter(Boolean).slice(0, 4);
+
+      if (isDark) {
+        middle.className = "stage-grid";
+        const ig = STATE.selected?.infographic || {};
+        const leftCol = document.createElement("div");
+        leftCol.className = "stage-col stage-col-old";
+        const lt = document.createElement("div");
+        lt.className = "stage-col-title";
+        lt.style.color = "#f87171";
+        lt.textContent = ig.left_title || "WHAT BREAKS OUTBOUND";
+        leftCol.append(lt);
+        for (const item of (ig.left_items || ["Single primary domain", "Stale CSV lists", "Open tracking on"]).slice(0, 4)) {
+          const d = document.createElement("div");
+          d.textContent = `— ${item}`;
+          leftCol.append(d);
+        }
+
+        const rightCol = document.createElement("div");
+        rightCol.className = "stage-col stage-col-new";
+        const rt = document.createElement("div");
+        rt.className = "stage-col-title";
+        rt.style.color = "#80d39b";
+        rt.textContent = ig.right_title || "WHAT ACTUALLY WORKS";
+        rightCol.append(rt);
+        for (const item of (pts.length ? pts : ig.right_items || ["Isolated warmed domains", "Live website enrichment", "Pre-send governor"]).slice(0, 4)) {
+          const d = document.createElement("div");
+          d.textContent = `+ ${item}`;
+          rightCol.append(d);
+        }
+        middle.append(leftCol, rightCol);
+      } else {
+        middle.className = "stage-points";
+        pts.forEach((pt, idx) => {
+          const row = document.createElement("div");
+          row.className = "stage-pt";
+          const num = document.createElement("span");
+          num.className = "stage-pt-num";
+          num.textContent = `0${idx + 1}`;
+          const txt = document.createElement("span");
+          txt.textContent = pt;
+          row.append(num, txt);
+          middle.append(row);
+        });
+      }
+
+      const foot = document.createElement("div");
+      foot.className = "stage-foot";
+      const fl = document.createElement("span");
+      fl.textContent = "LeadGenie · Autonomous B2B Outbound";
+      const fr = document.createElement("span");
+      fr.style.color = isDark ? "#7b9aff" : "#446df6";
+      fr.style.fontWeight = "700";
+      fr.textContent = "leadgenie.in";
+      foot.append(fl, fr);
+
+      stage.append(topBlock, middle, foot);
+      stageWrap.append(stage);
+    }
+
+    async function approvePost(jitterSeconds) {
+      if (!STATE.token) {
+        $("settingsDialog").showModal();
+        showBanner("Connect your GitHub PAT in Studio Settings first to trigger GitHub Actions.", "error");
+        return;
+      }
+      const post = collectEditedPost(true, jitterSeconds);
+      if (!post.text) {
+        showBanner("Post text cannot be empty.", "error");
+        return;
+      }
+
+      $("btnApprove").disabled = true;
+      $("btnApproveNow").disabled = true;
+      showBanner("Pushing approved post to posts/queue/ and triggering GitHub Actions...");
+
+      try {
+        const queuePath = `posts/queue/${post.id}.json`;
+        let existingSha;
+        try {
+          const existing = await ghApi(`/contents/${queuePath}`);
+          existingSha = existing.sha;
+        } catch (_) {}
+
+        await ghApi(`/contents/${queuePath}`, {
+          method: "PUT",
+          body: JSON.stringify({
+            message: `approve: queue LinkedIn post ${post.id}`,
+            content: utf8ToBase64(JSON.stringify(post, null, 2) + "\n"),
+            ...(existingSha ? { sha: existingSha } : {}),
+          }),
+        });
+
+        // Remove from posts/drafts/ if it came from there
+        if (STATE.selected?._filename && STATE.selected?._sha && STATE.tab === "drafts") {
+          await ghApi(`/contents/posts/drafts/${STATE.selected._filename}`, {
+            method: "DELETE",
+            body: JSON.stringify({
+              message: `chore: move approved draft ${post.id} to queue`,
+              sha: STATE.selected._sha,
+            }),
+          }).catch(() => {});
+        }
+
+        showBanner(
+          jitterSeconds === 0
+            ? "Approved! GitHub Actions is now publishing immediately to LinkedIn..."
+            : "Approved! GitHub Actions triggered with natural human-like timing jitter...",
+          "success"
+        );
+        await loadStudioData();
+        pollLatestRun();
+      } catch (err) {
+        showBanner(`Approval failed: ${err.message}`, "error");
+        $("btnApprove").disabled = false;
+        $("btnApproveNow").disabled = false;
+      }
+    }
+
+    async function pollLatestRun() {
+      if (!STATE.token) return;
+      for (let i = 0; i < 12; i++) {
+        await new Promise((r) => setTimeout(r, 5000));
+        try {
+          const data = await ghApi("/actions/runs?per_page=1");
+          const run = data.workflow_runs?.[0];
+          if (!run) continue;
+          if (run.status === "completed") {
+            if (run.conclusion === "success") {
+              showBanner("GitHub Actions finished: Post is LIVE on LinkedIn!", "success");
+              await loadStudioData();
+            } else {
+              showBanner(`GitHub Actions ended with status: ${run.conclusion}. Check Actions tab.`, "error");
+            }
+            return;
+          }
+          showBanner(`GitHub Actions status: ${run.status} (${run.name})...`);
+        } catch (_) {
+          return;
+        }
+      }
+    }
+
+    async function saveFeedback() {
+      const note = $("feedbackInput").value.trim();
+      if (!note) return;
+      if (!STATE.token) {
+        $("settingsDialog").showModal();
+        showBanner("Connect your GitHub PAT in Studio Settings to save feedback to FEEDBACK_MEMORY.md.", "error");
+        return;
+      }
+      showBanner("Saving feedback to memory/FEEDBACK_MEMORY.md...");
+      try {
+        const file = await ghApi("/contents/memory/FEEDBACK_MEMORY.md");
+        const current = base64ToUtf8(file.content);
+        const today = new Date().toISOString().slice(0, 10);
+        const updated = `${current.trimEnd()}\n- **${today} (Studio Feedback):** ${note}\n`;
+        await ghApi("/contents/memory/FEEDBACK_MEMORY.md", {
+          method: "PUT",
+          body: JSON.stringify({
+            message: `memory: record founder feedback (${today})`,
+            content: utf8ToBase64(updated),
+            sha: file.sha,
+          }),
+        });
+        $("feedbackInput").value = "";
+        showBanner("Feedback saved to FEEDBACK_MEMORY.md — Gemini will apply it on every future draft.", "success");
+      } catch (err) {
+        showBanner(`Could not save feedback: ${err.message}`, "error");
+      }
+    }
+
+    // Event wiring
+    for (const tabBtn of document.querySelectorAll(".tab")) {
+      tabBtn.addEventListener("click", () => {
+        STATE.tab = tabBtn.dataset.tab;
+        STATE.selected = null;
+        for (const t of document.querySelectorAll(".tab")) {
+          t.setAttribute("aria-selected", String(t === tabBtn));
+        }
+        renderList();
+      });
+    }
+
+    ["postText", "firstComment", "includeInfographic", "templateSelect", "igEyebrow", "igHeadline", "igSubhead", "igPoints"]
+      .forEach((id) => $(id).addEventListener("input", renderPreview));
+
+    $("btnApprove").addEventListener("click", () => approvePost(600));
+    $("btnApproveNow").addEventListener("click", () => approvePost(0));
+    $("btnSaveFeedback").addEventListener("click", saveFeedback);
+    $("btnRefresh").addEventListener("click", loadStudioData);
+
+    $("btnSettings").addEventListener("click", () => {
+      $("cfgRepo").value = STATE.repo;
+      $("cfgToken").value = STATE.token;
+      try {
+        $("cfgTheme").value = localStorage.getItem("lg-color-scheme") || "system";
+      } catch (_) {}
+      $("settingsDialog").showModal();
+    });
+
+    $("btnSaveSettings").addEventListener("click", () => {
+      STATE.repo = $("cfgRepo").value.trim() || STATE.repo;
+      STATE.token = $("cfgToken").value.trim();
+      try {
+        localStorage.setItem("lg-gh-repo", STATE.repo);
+        if (STATE.token) localStorage.setItem("lg-gh-pat", STATE.token);
+      } catch (_) {}
+      applyTheme($("cfgTheme").value);
+      updateConnBadge();
+      $("settingsDialog").close();
+      loadStudioData();
+    });
+
+    $("btnClearToken").addEventListener("click", () => {
+      STATE.token = "";
+      $("cfgToken").value = "";
+      try { localStorage.removeItem("lg-gh-pat"); } catch (_) {}
+      updateConnBadge();
+      $("settingsDialog").close();
+      loadStudioData();
+    });
+
+    $("settingsDialog").addEventListener("close", () => {
+      $("settingsDialog").returnValue = "";
+    });
+
+    // Boot
+    try {
+      STATE.repo = localStorage.getItem("lg-gh-repo") || STATE.repo;
+      STATE.token = localStorage.getItem("lg-gh-pat") || "";
+    } catch (_) {}
+    updateConnBadge();
+    loadStudioData();
+  </script>
+</body>
+</html>
