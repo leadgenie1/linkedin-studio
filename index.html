@@ -125,12 +125,37 @@
     button:hover:not(:disabled) { border-color: var(--main-blue); }
     button:active:not(:disabled) { transform: scale(0.98); }
     button:disabled { opacity: 0.55; cursor: not-allowed; }
+    button:focus-visible, .btn:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-visible {
+      outline: 2px solid var(--main-blue);
+      outline-offset: 2px;
+    }
     .btn-primary {
       background: var(--main-blue);
       border-color: var(--main-blue);
       color: #ffffff;
     }
     .btn-primary:hover:not(:disabled) { opacity: 0.92; border-color: var(--main-blue); }
+    .btn-danger {
+      background: var(--danger);
+      border-color: var(--danger);
+      color: #ffffff;
+    }
+    .btn-danger:hover:not(:disabled) { opacity: 0.92; border-color: var(--danger); }
+    .btn-link {
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--fg);
+      text-decoration: none;
+      padding: 6px 10px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .btn-link:hover { border-color: var(--main-blue); color: var(--main-blue); }
     .btn-success {
       background: #15803d;
       border-color: #15803d;
@@ -842,6 +867,70 @@
     .banner.error { border-color: rgba(217, 48, 54, 0.45); background: rgba(217, 48, 54, 0.10); color: var(--danger); }
     .banner.success { border-color: rgba(128, 211, 155, 0.5); background: rgba(21, 128, 61, 0.12); color: var(--outreach-text); }
 
+    /* === GITHUB ACTIONS RUN STATUS & RERUN CARD === */
+    .run-card {
+      display: none;
+      margin-bottom: 14px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card-subtle);
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+    }
+    .run-card.show { display: flex; }
+    .run-card.is-error {
+      border-color: rgba(217, 48, 54, 0.45);
+      background: rgba(217, 48, 54, 0.08);
+    }
+    .run-card.is-running {
+      border-color: var(--blue-border);
+      background: var(--blue-soft);
+    }
+    .run-card-info {
+      min-width: 0;
+      flex: 1 1 240px;
+    }
+    .run-card-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--fg);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .run-card.is-error .run-card-title { color: var(--danger); }
+    .run-card-meta {
+      margin-top: 2px;
+      font-family: "Geist Mono", monospace;
+      font-size: 11px;
+      color: var(--muted);
+      word-break: break-word;
+    }
+    .run-card-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .skeleton-line {
+      height: 12px;
+      border-radius: 6px;
+      background: var(--border);
+      width: 220px;
+      max-width: 100%;
+      animation: lg-pulse 1.4s ease-in-out infinite;
+    }
+    @keyframes lg-pulse {
+      0%, 100% { opacity: 0.45; }
+      50% { opacity: 0.9; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .skeleton-line { animation: none; opacity: 0.7; }
+    }
+
     /* === NATIVE MODAL DIALOG (Modern Web Guidance) === */
     dialog {
       margin: auto;
@@ -919,6 +1008,7 @@
         </div>
         <div class="panel-body">
           <div id="statusBanner" class="banner" role="status" aria-live="polite"></div>
+          <section id="actionsRunCard" class="run-card" aria-live="polite" aria-label="Publish workflow status"></section>
 
           <div class="field">
             <label for="postText"><span>LinkedIn Post Copy</span><span id="foldHint">First ~210 chars show before "see more"</span></label>
@@ -1054,7 +1144,7 @@
     <form method="dialog" class="dialog-inner" id="settingsForm">
       <h1 id="settingsTitle" class="dialog-title">Studio Settings</h1>
       <p class="dialog-desc">
-        Your GitHub token is stored <strong>only in this browser's localStorage</strong> (never committed to code). Create a Fine-Grained PAT for <code>leadgenie1/leadgenie-linkedin-automation</code> with <strong>Contents: Read &amp; Write</strong> and <strong>Actions: Read</strong>.
+        Your GitHub token is stored <strong>only in this browser's localStorage</strong> (never committed to code). Create a Fine-Grained PAT for <code>leadgenie1/leadgenie-linkedin-automation</code> with <strong>Contents: Read &amp; Write</strong> and <strong>Actions: Read &amp; Write</strong> (needed to rerun failed publishes).
       </p>
 
       <div class="field">
@@ -1093,6 +1183,8 @@
       selected: null,
       slideIdx: 0,
       assetCache: {},
+      latestRun: null,
+      isPollingRun: false,
     };
 
     const $ = (id) => document.getElementById(id);
@@ -1163,11 +1255,17 @@
           ...(options.headers || {}),
         },
       });
-      if (!res.ok) {
-        const err = await res.json().catch(() => ({}));
-        throw new Error(err.message || `GitHub API error (HTTP ${res.status})`);
+      const rawText = await res.text();
+      let parsed = null;
+      if (rawText) {
+        try { parsed = JSON.parse(rawText); } catch (_) { parsed = null; }
       }
-      return res.json();
+      if (!res.ok) {
+        const err = new Error(parsed?.message || `GitHub API error (HTTP ${res.status})`);
+        err.status = res.status;
+        throw err;
+      }
+      return parsed;
     }
 
     async function fetchAssetDataUri(assetPath) {
@@ -1296,6 +1394,162 @@
       $("count-queued").textContent = String(STATE.data.queued.length);
       $("count-published").textContent = String(STATE.data.published.length);
       renderList();
+      refreshWorkflowStatus();
+    }
+
+    function renderActionsRunCard({ loading = false, run = null, failedStep = "" } = {}) {
+      const card = $("actionsRunCard");
+      card.replaceChildren();
+      if (!STATE.token) {
+        card.className = "run-card";
+        return;
+      }
+      if (loading) {
+        card.className = "run-card show";
+        const info = document.createElement("div");
+        info.className = "run-card-info";
+        const sk = document.createElement("div");
+        sk.className = "skeleton-line";
+        sk.setAttribute("aria-label", "Checking GitHub Actions publish status");
+        info.append(sk);
+        card.append(info);
+        return;
+      }
+      if (!run) {
+        card.className = "run-card";
+        return;
+      }
+
+      const isFailure = ["failure", "timed_out", "cancelled", "action_required"].includes(run.conclusion);
+      const isRunning = run.status && run.status !== "completed";
+      if (!isFailure && !isRunning) {
+        card.className = "run-card";
+        return;
+      }
+
+      card.className = "run-card show" + (isFailure ? " is-error" : " is-running");
+      const info = document.createElement("div");
+      info.className = "run-card-info";
+
+      const title = document.createElement("div");
+      title.className = "run-card-title";
+      const runLabel = run.run_number ? `#${run.run_number}` : String(run.id);
+      title.textContent = isFailure
+        ? `Publish failed (Run ${runLabel})`
+        : `Publishing in progress (${run.status.replace("_", " ")})`;
+
+      const meta = document.createElement("div");
+      meta.className = "run-card-meta";
+      const when = run.updated_at ? new Date(run.updated_at).toLocaleString() : "";
+      if (isFailure) {
+        meta.textContent = [
+          failedStep ? `Failed step: ${failedStep}` : "LinkedIn publish job failed",
+          when,
+        ].filter(Boolean).join(" · ");
+      } else {
+        meta.textContent = `Workflow: ${run.name || "Publish Approved LeadGenie LinkedIn Post"}${when ? ` · ${when}` : ""}`;
+      }
+      info.append(title, meta);
+
+      const actions = document.createElement("div");
+      actions.className = "run-card-actions";
+
+      if (isFailure) {
+        const rerunBtn = document.createElement("button");
+        rerunBtn.type = "button";
+        rerunBtn.id = "btnRerunFailed";
+        rerunBtn.className = "btn-danger";
+        rerunBtn.textContent = "Rerun Failed Jobs";
+        rerunBtn.addEventListener("click", () => rerunFailedJobs(run.id, rerunBtn));
+        actions.append(rerunBtn);
+      }
+
+      if (run.html_url) {
+        const link = document.createElement("a");
+        link.className = "btn-link";
+        link.href = run.html_url;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.textContent = "View Logs ↗";
+        actions.append(link);
+      }
+
+      card.append(info, actions);
+    }
+
+    async function fetchFailedStepName(runId) {
+      try {
+        const jobsData = await ghApi(`/actions/runs/${runId}/jobs`);
+        const failedJob = (jobsData?.jobs || []).find((j) => j.conclusion === "failure");
+        const failedStep = (failedJob?.steps || []).find((s) => s.conclusion === "failure");
+        return failedStep?.name || failedJob?.name || "";
+      } catch (_) {
+        return "";
+      }
+    }
+
+    async function refreshWorkflowStatus({ showSkeleton = false } = {}) {
+      if (!STATE.token) {
+        renderActionsRunCard();
+        return null;
+      }
+      if (showSkeleton) renderActionsRunCard({ loading: true });
+      try {
+        const data = await ghApi("/actions/workflows/publish_post.yml/runs?per_page=3");
+        const run = data?.workflow_runs?.[0] || null;
+        STATE.latestRun = run;
+        if (!run) {
+          renderActionsRunCard();
+          return null;
+        }
+        const isFailure = ["failure", "timed_out", "cancelled", "action_required"].includes(run.conclusion);
+        const failedStep = isFailure ? await fetchFailedStepName(run.id) : "";
+        renderActionsRunCard({ run, failedStep });
+        if (run.status !== "completed" && !STATE.isPollingRun) {
+          pollLatestRun(run.id);
+        }
+        return run;
+      } catch (_) {
+        renderActionsRunCard();
+        return null;
+      }
+    }
+
+    async function rerunFailedJobs(runId, btnEl) {
+      if (!STATE.token) {
+        $("settingsDialog").showModal();
+        showBanner("Connect your GitHub PAT in Studio Settings first.", "error");
+        return;
+      }
+      if (btnEl) {
+        btnEl.disabled = true;
+        btnEl.setAttribute("aria-busy", "true");
+        btnEl.textContent = "Rerunning…";
+      }
+      showBanner("Triggering rerun of failed GitHub Actions jobs...");
+      try {
+        await ghApi(`/actions/runs/${runId}/rerun-failed-jobs`, { method: "POST" });
+        showBanner("Rerun queued! GitHub Actions is retrying the failed publish job...", "success");
+        if (STATE.latestRun && STATE.latestRun.id === runId) {
+          STATE.latestRun = { ...STATE.latestRun, status: "queued", conclusion: null };
+          renderActionsRunCard({ run: STATE.latestRun });
+        }
+        pollLatestRun(runId);
+      } catch (err) {
+        if (err.status === 403) {
+          showBanner(
+            "Rerun blocked (HTTP 403): update your Fine-Grained PAT to Actions: Read & Write in GitHub, or click View Logs to rerun there.",
+            "error"
+          );
+        } else {
+          showBanner(`Could not rerun failed jobs: ${err.message}`, "error");
+        }
+        if (btnEl) {
+          btnEl.disabled = false;
+          btnEl.removeAttribute("aria-busy");
+          btnEl.textContent = "Rerun Failed Jobs";
+        }
+      }
     }
 
     function renderList() {
@@ -1438,7 +1692,9 @@
         if (!$("igHeadline").value.trim() && cover) {
           $("igHeadline").value = [cover.line1, cover.line2, cover.line3].filter(Boolean).join(" ").trim();
         }
-        if (!$("igSubhead").value.trim() && cover?.subhead) {
+        const curSub = $("igSubhead").value.trim();
+        const isCarouselMetaSub = /\bslide\b.*\bcarousel\b/i.test(curSub);
+        if ((!curSub || isCarouselMetaSub) && cover?.subhead) {
           $("igSubhead").value = cover.subhead;
         }
         if (!$("igPoints").value.trim() && bodies.length > 0) {
@@ -1791,27 +2047,41 @@
       }
     }
 
-    async function pollLatestRun() {
-      if (!STATE.token) return;
-      for (let i = 0; i < 12; i++) {
-        await new Promise((r) => setTimeout(r, 5000));
-        try {
-          const data = await ghApi("/actions/runs?per_page=1");
-          const run = data.workflow_runs?.[0];
-          if (!run) continue;
-          if (run.status === "completed") {
-            if (run.conclusion === "success") {
-              showBanner("GitHub Actions finished: Post is LIVE on LinkedIn!", "success");
-              await loadStudioData();
-            } else {
-              showBanner(`GitHub Actions ended with status: ${run.conclusion}. Check Actions tab.`, "error");
+    async function pollLatestRun(targetRunId = null) {
+      if (!STATE.token || STATE.isPollingRun) return;
+      STATE.isPollingRun = true;
+      try {
+        for (let i = 0; i < 24; i++) {
+          await new Promise((r) => setTimeout(r, 5000));
+          try {
+            const data = await ghApi("/actions/workflows/publish_post.yml/runs?per_page=3");
+            const runs = data?.workflow_runs || [];
+            const run = (targetRunId ? runs.find((r) => r.id === targetRunId) : null) || runs[0];
+            if (!run) continue;
+            STATE.latestRun = run;
+            if (run.status === "completed") {
+              if (run.conclusion === "success") {
+                renderActionsRunCard({ run });
+                showBanner("GitHub Actions finished: Post is LIVE on LinkedIn!", "success");
+                await loadStudioData();
+              } else {
+                const failedStep = await fetchFailedStepName(run.id);
+                renderActionsRunCard({ run, failedStep });
+                showBanner(
+                  `GitHub Actions ended with status: ${run.conclusion}. Click "Rerun Failed Jobs" above to retry.`,
+                  "error"
+                );
+              }
+              return;
             }
+            renderActionsRunCard({ run });
+            showBanner(`GitHub Actions status: ${run.status} (${run.name})...`);
+          } catch (_) {
             return;
           }
-          showBanner(`GitHub Actions status: ${run.status} (${run.name})...`);
-        } catch (_) {
-          return;
         }
+      } finally {
+        STATE.isPollingRun = false;
       }
     }
 
@@ -1881,7 +2151,10 @@
 
     $("btnApprove").addEventListener("click", () => approvePost());
     $("btnSaveFeedback").addEventListener("click", saveFeedback);
-    $("btnRefresh").addEventListener("click", loadStudioData);
+    $("btnRefresh").addEventListener("click", () => {
+      loadStudioData();
+      refreshWorkflowStatus({ showSkeleton: true });
+    });
 
     $("btnSettings").addEventListener("click", () => {
       $("cfgRepo").value = STATE.repo;
