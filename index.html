@@ -553,6 +553,29 @@
       color: #09090b;
       border-color: #e4e4e7;
     }
+    .carousel-slide.c-light-stone .ed-bg-photo {
+      opacity: 0.14;
+      filter: grayscale(100%) contrast(1.05);
+    }
+    .carousel-slide.c-light-stone .ed-bg-scrim {
+      background: linear-gradient(180deg, rgba(247, 247, 247, 0.90) 0%, rgba(247, 247, 247, 0.76) 50%, rgba(247, 247, 247, 0.92) 100%);
+    }
+    .slide-editor-box {
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--bg);
+      margin-bottom: 14px;
+    }
+    .slide-editor-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 10px;
+    }
     .carousel-slide.c-tech-condensed {
       background-color: #101114;
       background-image:
@@ -629,6 +652,7 @@
     .c-light-stone .ed-brand,
     .c-light-stone .ed-italic,
     .c-light-stone .ed-save { color: #09090b; }
+    .c-light-stone .ed-page { color: #52525b; }
     .c-light-stone .ed-sub,
     .c-light-stone .ed-body-p,
     .c-light-stone .ed-close-p { color: #27272a; }
@@ -936,17 +960,33 @@
                 <input id="igEyebrow" type="text" />
               </div>
               <div>
-                <label for="igHeadline"><span>Headline</span></label>
+                <label for="igHeadline"><span>Cover / Poster Headline</span></label>
                 <input id="igHeadline" type="text" />
               </div>
             </div>
-            <div class="field">
-              <label for="igSubhead"><span>Card Subhead</span></label>
-              <input id="igSubhead" type="text" />
+            <div id="singleFields">
+              <div class="field">
+                <label for="igSubhead"><span>Card Subhead</span></label>
+                <input id="igSubhead" type="text" />
+              </div>
+              <div class="field">
+                <label for="igPoints"><span>Key Points (one per line, max 4)</span></label>
+                <textarea id="igPoints" rows="3"></textarea>
+              </div>
             </div>
-            <div class="field">
-              <label for="igPoints"><span>Key Points (one per line, max 4)</span></label>
-              <textarea id="igPoints" rows="3"></textarea>
+            <div id="carouselSlideEditor" class="slide-editor-box" style="display:none;">
+              <div class="slide-editor-head">
+                <span id="slideEditorLabel">Slide 01 / 01</span>
+                <span style="font-size:11px; color:var(--muted); font-weight:500;">Live-edits active slide in preview</span>
+              </div>
+              <div class="field">
+                <label for="slideHeadlineInput"><span>Slide Headline / Main Line</span></label>
+                <input id="slideHeadlineInput" type="text" />
+              </div>
+              <div class="field" style="margin-bottom:0;">
+                <label for="slideBodyInput"><span>Slide Body / Subhead</span></label>
+                <textarea id="slideBodyInput" rows="2"></textarea>
+              </div>
             </div>
           </div>
 
@@ -1150,8 +1190,44 @@
             return uri;
           }
         }
+        // Fallback for local Studio server (`./assets/<filename>`)
+        const basename = assetPath.split("/").pop();
+        if (basename) {
+          const localRes = await fetch(`./assets/${encodeURIComponent(basename)}`, { cache: "no-store" });
+          if (localRes.ok) {
+            const blob = await localRes.blob();
+            const uri = await new Promise((resolve) => {
+              const reader = new FileReader();
+              reader.onloadend = () => resolve(typeof reader.result === "string" ? reader.result : "");
+              reader.onerror = () => resolve("");
+              reader.readAsDataURL(blob);
+            });
+            if (uri) {
+              STATE.assetCache[assetPath] = uri;
+              return uri;
+            }
+          }
+        }
       } catch (_) {}
       return "";
+    }
+
+    function preloadPostAssets(post) {
+      if (!post) return;
+      const paths = new Set();
+      [post.image_asset, post.carousel?.image_asset, post.infographic?.image_asset].forEach((p) => {
+        if (p) paths.add(p);
+      });
+      (post.carousel?.slides || []).forEach((s) => {
+        if (s?.image_asset) paths.add(s.image_asset);
+      });
+      for (const assetPath of paths) {
+        if (!STATE.assetCache[assetPath]) {
+          fetchAssetDataUri(assetPath).then((uri) => {
+            if (uri && STATE.selected?.id === post.id) renderPreview();
+          });
+        }
+      }
     }
 
     async function loadDirFromGitHub(dir) {
@@ -1291,12 +1367,85 @@
       const isEditable = STATE.tab === "drafts";
       $("btnApprove").disabled = !isEditable;
       renderPreview();
-      const assetPath = post.image_asset || car?.image_asset || ig?.image_asset;
-      if (assetPath && !STATE.assetCache[assetPath]) {
-        fetchAssetDataUri(assetPath).then((uri) => {
-          if (uri && STATE.selected?.id === post.id) renderPreview();
-        });
+      preloadPostAssets(post);
+    }
+
+    function ensureCarouselForSelected() {
+      if (!STATE.selected) return null;
+      const existing = STATE.selected.carousel;
+      const chosenTheme = $("templateSelect").value.replace("carousel_", "") === "light_stone" ? "light_stone" : "editorial_blue";
+      if (existing && Array.isArray(existing.slides) && existing.slides.length > 0) {
+        existing.theme = chosenTheme;
+        return existing;
       }
+      const ig = STATE.selected.infographic || {};
+      const baseAsset = STATE.selected.image_asset || existing?.image_asset || ig.image_asset || "";
+      const headline = $("igHeadline").value.trim() || STATE.selected.title || "LeadGenie Playbook";
+      const subhead = $("igSubhead").value.trim() || "Practical outbound frameworks grounded in deliverability and buyer relevance.";
+      let pts = $("igPoints").value.split("\n").map((s) => s.trim()).filter(Boolean).slice(0, 4);
+      if (pts.length === 0) {
+        pts = $("postText").value.split(/\n{2,}/).map((s) => s.trim()).filter((s) => s.length > 15).slice(1, 4);
+      }
+      if (pts.length === 0) {
+        pts = [
+          "Focus on verified buyer signals over static lists",
+          "Keep outreach concise, relevant, and plain-text clean",
+          "Optimize every touch for replies instead of vanity metrics",
+        ];
+      }
+      const slides = [
+        {
+          kind: "cover",
+          line1: ig.kicker || $("igEyebrow").value.trim() || "Field Note",
+          line2: headline,
+          sticker: ig.sticker || "",
+          subhead,
+          ...(baseAsset ? { image_asset: baseAsset } : {}),
+        },
+        ...pts.map((pt, i) => ({
+          kind: "body",
+          headline: pt,
+          body: i === 0 ? subhead : `Execution note 0${i + 1}: keep every outbound touch concise, specific, and respectful of your buyer's inbox.`,
+          ...(baseAsset ? { image_asset: baseAsset } : {}),
+        })),
+        {
+          kind: "close",
+          headline: "Built for real replies, not noise.",
+          body: "Save this framework for your next outbound campaign.",
+          ...(baseAsset ? { image_asset: baseAsset } : {}),
+        },
+      ];
+      STATE.selected.carousel = {
+        theme: chosenTheme,
+        accent_color: chosenTheme === "light_stone" ? "#446DF6" : "#6C8CFF",
+        handle: "@leadgenie.in",
+        ...(baseAsset ? { image_asset: baseAsset } : {}),
+        slides,
+      };
+      STATE.slideIdx = 0;
+      preloadPostAssets(STATE.selected);
+      return STATE.selected.carousel;
+    }
+
+    function onTemplateChange() {
+      const chosenTpl = $("templateSelect").value;
+      if (chosenTpl.startsWith("carousel_")) {
+        ensureCarouselForSelected();
+      } else if (STATE.selected?.carousel?.slides?.length) {
+        const slides = STATE.selected.carousel.slides;
+        const cover = slides.find((s) => s.kind === "cover") || slides[0];
+        const bodies = slides.filter((s) => s.kind === "body");
+        if (!$("igHeadline").value.trim() && cover) {
+          $("igHeadline").value = [cover.line1, cover.line2, cover.line3].filter(Boolean).join(" ").trim();
+        }
+        if (!$("igSubhead").value.trim() && cover?.subhead) {
+          $("igSubhead").value = cover.subhead;
+        }
+        if (!$("igPoints").value.trim() && bodies.length > 0) {
+          $("igPoints").value = bodies.slice(0, 3).map((b) => b.headline).filter(Boolean).join("\n");
+        }
+      }
+      renderPreview();
     }
 
     function collectEditedPost(approved) {
@@ -1309,8 +1458,16 @@
       base.approved = approved;
       delete base.jitter_max_seconds;
 
-      if (chosenTpl.startsWith("carousel_") && base.carousel && Array.isArray(base.carousel.slides)) {
-        base.carousel.theme = chosenTpl.replace("carousel_", "");
+      if (chosenTpl.startsWith("carousel_")) {
+        if (!base.carousel || !Array.isArray(base.carousel.slides) || base.carousel.slides.length === 0) {
+          const built = ensureCarouselForSelected();
+          if (built) base.carousel = structuredClone(built);
+        }
+        if (base.carousel) {
+          base.carousel.theme = chosenTpl.replace("carousel_", "") === "light_stone" ? "light_stone" : "editorial_blue";
+        }
+      } else {
+        delete base.carousel;
       }
 
       base.infographic = {
@@ -1361,17 +1518,31 @@
       }
 
       const chosenTpl = $("templateSelect").value;
+      const isCarouselTpl = chosenTpl.startsWith("carousel_");
+      $("singleFields").style.display = isCarouselTpl ? "none" : "block";
+      $("carouselSlideEditor").style.display = isCarouselTpl ? "block" : "none";
+
       const assetPath = STATE.selected?.image_asset || STATE.selected?.carousel?.image_asset || STATE.selected?.infographic?.image_asset;
       const bgUri = assetPath ? (STATE.assetCache[assetPath] || "") : "";
-      const carousel = STATE.selected?.carousel;
-      if (carousel && Array.isArray(carousel.slides) && carousel.slides.length > 0 && chosenTpl.startsWith("carousel_")) {
+      const carousel = isCarouselTpl ? ensureCarouselForSelected() : STATE.selected?.carousel;
+      if (carousel && Array.isArray(carousel.slides) && carousel.slides.length > 0 && isCarouselTpl) {
         const slides = carousel.slides;
         const idx = Math.max(0, Math.min(STATE.slideIdx, slides.length - 1));
         STATE.slideIdx = idx;
         const s = slides[idx];
+        const slideAsset = s.image_asset || assetPath;
+        const slideBg = slideAsset ? (STATE.assetCache[slideAsset] || "") : "";
         const themeKey = chosenTpl.replace("carousel_", "") === "light_stone" ? "light_stone" : "editorial_blue";
         const accent = themeKey === "light_stone" ? "#446DF6" : "#6C8CFF";
         $("previewBadge").textContent = `4:5 PDF Carousel (${slides.length} slides)`;
+
+        $("slideEditorLabel").textContent = `Editing Slide 0${idx + 1} / 0${slides.length} (${s.kind || "body"})`;
+        if (document.activeElement !== $("slideHeadlineInput")) {
+          $("slideHeadlineInput").value = s.kind === "cover" ? (s.line2 || s.line1 || "") : (s.headline || "");
+        }
+        if (document.activeElement !== $("slideBodyInput")) {
+          $("slideBodyInput").value = s.kind === "cover" ? (s.subhead || "") : (s.body || "");
+        }
 
         const shell = document.createElement("div");
         shell.className = "carousel-shell";
@@ -1397,11 +1568,11 @@
         const card = document.createElement("div");
         card.className = "carousel-slide" + (themeKey === "light_stone" ? " c-light-stone" : "");
 
-        if (bgUri && (s.kind === "cover" || s.kind === "close") && themeKey === "editorial_blue") {
+        if (slideBg) {
           const bg = document.createElement("div");
           bg.className = "ed-bg-photo";
-          bg.style.backgroundImage = `url('${bgUri}')`;
-          bg.style.opacity = "0.26";
+          bg.style.backgroundImage = `url('${slideBg}')`;
+          if (themeKey === "editorial_blue") bg.style.opacity = "0.28";
           const scrim = document.createElement("div");
           scrim.className = "ed-bg-scrim";
           card.append(bg, scrim);
@@ -1685,8 +1856,28 @@
       });
     }
 
-    ["postText", "firstComment", "includeInfographic", "templateSelect", "igEyebrow", "igHeadline", "igSubhead", "igPoints"]
+    ["postText", "firstComment", "includeInfographic", "igEyebrow", "igHeadline", "igSubhead", "igPoints"]
       .forEach((id) => $(id).addEventListener("input", renderPreview));
+
+    $("templateSelect").addEventListener("change", onTemplateChange);
+    $("templateSelect").addEventListener("input", onTemplateChange);
+    $("includeInfographic").addEventListener("change", renderPreview);
+
+    function handleSlideFieldEdit() {
+      const slides = STATE.selected?.carousel?.slides;
+      if (!Array.isArray(slides) || !slides[STATE.slideIdx]) return;
+      const s = slides[STATE.slideIdx];
+      if (s.kind === "cover") {
+        s.line2 = $("slideHeadlineInput").value;
+        s.subhead = $("slideBodyInput").value;
+      } else {
+        s.headline = $("slideHeadlineInput").value;
+        s.body = $("slideBodyInput").value;
+      }
+      renderPreview();
+    }
+    $("slideHeadlineInput").addEventListener("input", handleSlideFieldEdit);
+    $("slideBodyInput").addEventListener("input", handleSlideFieldEdit);
 
     $("btnApprove").addEventListener("click", () => approvePost());
     $("btnSaveFeedback").addEventListener("click", saveFeedback);
