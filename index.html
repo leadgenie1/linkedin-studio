@@ -334,177 +334,184 @@
       margin-bottom: 4px;
     }
 
-    /* === PIXEL-ACCURATE 4:5 INFOGRAPHIC STAGE (Zero Dead Space) === */
+    /* === EXECUTIVE 16:9 LEADGENIE MIDNIGHT NAVY STAGE (Matches Reference Style) === */
     .card-stage {
-      aspect-ratio: 4 / 5;
+      aspect-ratio: 16 / 9;
       width: 100%;
       border-radius: 12px;
       overflow: hidden;
-      border: 1px solid var(--border);
+      border: 1px solid rgba(125, 165, 255, 0.28);
+      background-color: #050a18;
+      background-image:
+        radial-gradient(ellipse 65% 55% at 50% 0%, rgba(56, 108, 244, 0.34), transparent 65%),
+        radial-gradient(circle at 10% 90%, rgba(37, 99, 235, 0.22), transparent 40%),
+        linear-gradient(135deg, #050a18 0%, #09132b 52%, #060d20 100%);
+      color: #f8fafc;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      padding: 20px;
+      padding: 14px 16px 12px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.38);
     }
-    .stage-light {
-      background-color: #f7f7f7;
-      background-image:
-        radial-gradient(ellipse 85% 55% at 50% -10%, rgba(79, 110, 247, 0.12), transparent 65%),
-        linear-gradient(to right, rgba(228, 228, 231, 0.55) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(228, 228, 231, 0.55) 1px, transparent 1px);
-      background-size: 100% 100%, 22px 22px, 22px 22px;
-      color: #09090b;
-    }
-    .stage-dark {
-      background-color: #0a0a0a;
-      background-image:
-        radial-gradient(ellipse 85% 45% at 50% -10%, rgba(68, 109, 246, 0.28), transparent 65%),
-        linear-gradient(to right, rgba(39, 39, 42, 0.38) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(39, 39, 42, 0.38) 1px, transparent 1px);
-      background-size: 100% 100%, 22px 22px, 22px 22px;
-      color: #fafafa;
-    }
-    .stage-head {
+    .stage-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding-bottom: 10px;
-      border-bottom: 1px solid rgba(128, 128, 128, 0.22);
-    }
-    .stage-pill {
-      font-family: "Geist Mono", monospace;
       font-size: 9px;
       font-weight: 700;
-      letter-spacing: 0.07em;
-      text-transform: uppercase;
-      padding: 4px 10px;
-      border-radius: 999px;
     }
-    .stage-light .stage-pill { background: rgba(68, 109, 246, 0.09); border: 1px solid rgba(68, 109, 246, 0.28); color: #446df6; }
-    .stage-dark .stage-pill { background: rgba(68, 109, 246, 0.16); border: 1px solid rgba(123, 154, 255, 0.38); color: #a5b8ff; }
+    .stage-top.center { justify-content: center; }
+    .stage-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      color: #ffffff;
+      font-size: 10px;
+      font-weight: 700;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.45);
+      padding-bottom: 1px;
+    }
+    .stage-nav-pillars {
+      font-family: "Geist Mono", monospace;
+      font-size: 7px;
+      letter-spacing: 0.1em;
+      color: #94a3b8;
+    }
+    .stage-hero {
+      text-align: center;
+      margin: 4px 0 8px;
+    }
     .stage-headline {
-      font-family: "Instrument Serif", Georgia, serif;
-      font-size: 33px;
-      line-height: 0.99;
-      font-weight: 400;
-      margin-top: 14px;
-      letter-spacing: -0.02em;
+      font-family: "Geist", sans-serif;
+      font-size: 17px;
+      line-height: 1.08;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: #ffffff;
     }
     .stage-sub {
-      font-size: 12px;
-      line-height: 1.4;
-      margin-top: 8px;
-      opacity: 0.75;
+      font-size: 8.5px;
+      line-height: 1.3;
+      margin-top: 3px;
+      color: #cbd5e1;
     }
-    .stage-points {
-      display: flex;
-      flex-direction: column;
-      gap: 9px;
-      flex: 1;
-      justify-content: center;
-      margin: 14px 0;
-    }
-    .stage-pt {
-      display: flex;
-      gap: 10px;
-      align-items: center;
-      padding: 13px 14px;
-      border-radius: 10px;
-      font-size: 12.5px;
-      font-weight: 500;
-      line-height: 1.35;
-      background: #ffffff;
-      border: 1px solid #e4e4e7;
-      color: #09090b;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
-      flex: 1;
-    }
-    .stage-pt-num {
-      font-family: "Geist Mono", monospace;
-      font-size: 11px;
-      font-weight: 700;
-      color: #446df6;
-      background: rgba(68, 109, 246, 0.11);
-      padding: 4px 8px;
-      border-radius: 6px;
-      flex-shrink: 0;
-    }
-    .stage-vs-headers {
+    .stage-intel-grid {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-top: 14px;
+      grid-template-columns: 0.88fr 22px 1.25fr;
+      align-items: stretch;
+      gap: 6px;
+      flex: 1;
       margin-bottom: 8px;
     }
-    .stage-vs-badge {
-      padding: 7px 10px;
-      border-radius: 8px;
-      font-family: "Geist Mono", monospace;
+    .stage-box {
+      background: rgba(11, 21, 44, 0.88);
+      border: 1px solid rgba(125, 165, 255, 0.22);
+      border-radius: 9px;
+      padding: 8px 9px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .stage-box.glow {
+      border-color: rgba(96, 165, 250, 0.58);
+      box-shadow: 0 0 18px rgba(68, 109, 246, 0.28);
+      background: linear-gradient(160deg, rgba(16, 32, 68, 0.94), rgba(10, 20, 44, 0.94));
+    }
+    .stage-box-title {
       font-size: 9px;
       font-weight: 700;
-      letter-spacing: 0.05em;
+      color: #ffffff;
+      margin-bottom: 4px;
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 4px;
     }
-    .stage-vs-badge.old { background: rgba(217, 48, 54, 0.13); border: 1px solid rgba(248, 113, 113, 0.35); color: #f87171; }
-    .stage-vs-badge.new { background: rgba(128, 211, 155, 0.13); border: 1px solid rgba(128, 211, 155, 0.4); color: #80d39b; }
-    .stage-vs-rows {
+    .stage-box-pill {
+      font-size: 7px;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: rgba(68, 109, 246, 0.24);
+      border: 1px solid rgba(147, 197, 253, 0.45);
+      color: #dbeafe;
+      white-space: nowrap;
+    }
+    .stage-list {
+      background: rgba(15, 29, 60, 0.65);
+      border-radius: 6px;
+      padding: 4px 7px;
+      flex: 1;
       display: flex;
       flex-direction: column;
-      gap: 8px;
-      flex: 1;
-      margin-bottom: 12px;
+      justify-content: space-evenly;
     }
-    .stage-vs-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      flex: 1;
-    }
-    .stage-cell {
-      background: #161618;
-      border: 1px solid #27272a;
-      border-radius: 9px;
-      padding: 10px 11px;
+    .stage-row {
       display: flex;
       align-items: center;
-      gap: 8px;
-      font-size: 11.5px;
-      line-height: 1.32;
+      gap: 5px;
+      font-size: 7.5px;
+      line-height: 1.25;
+      color: #e2e8f0;
+      padding: 2.5px 0;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.12);
     }
-    .stage-cell.old { border-left: 3px solid #f87171; color: #d4d4d8; }
-    .stage-cell.new {
-      border-left: 3px solid #80d39b;
-      background: linear-gradient(135deg, rgba(68, 109, 246, 0.09), rgba(128, 211, 155, 0.07));
-      border-color: rgba(128, 211, 155, 0.28);
-      color: #ffffff;
-      font-weight: 600;
-    }
-    .stage-mark {
-      width: 18px;
-      height: 18px;
-      border-radius: 5px;
-      display: flex;
+    .stage-row:last-child { border-bottom: none; }
+    .stage-icon {
+      width: 13px;
+      height: 13px;
+      border-radius: 4px;
+      display: inline-flex;
       align-items: center;
       justify-content: center;
       font-family: "Geist Mono", monospace;
-      font-size: 10px;
+      font-size: 7px;
       font-weight: 700;
       flex-shrink: 0;
     }
-    .stage-mark.old { background: rgba(217, 48, 54, 0.18); color: #f87171; }
-    .stage-mark.new { background: rgba(128, 211, 155, 0.20); color: #80d39b; }
-    .stage-foot {
+    .stage-icon.old { background: rgba(148, 163, 184, 0.16); color: #94a3b8; }
+    .stage-icon.new { background: rgba(68, 109, 246, 0.25); color: #93c5fd; }
+    .stage-arrow-orb {
+      align-self: center;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #2563eb, #0f214f);
+      border: 1px solid rgba(147, 197, 253, 0.65);
+      box-shadow: 0 0 10px rgba(68, 109, 246, 0.55);
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      padding-top: 10px;
-      border-top: 1px solid rgba(128, 128, 128, 0.22);
-      font-family: "Geist Mono", monospace;
+      justify-content: center;
       font-size: 10px;
-      opacity: 0.88;
+      color: #ffffff;
+      font-weight: 700;
     }
+    .stage-3col {
+      display: grid;
+      grid-template-columns: 1fr 12px 1fr 12px 1fr;
+      align-items: stretch;
+      gap: 4px;
+      flex: 1;
+      margin-bottom: 8px;
+    }
+    .stage-3arrow {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      color: #60a5fa;
+      font-weight: 700;
+    }
+    .stage-pillars {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      padding-top: 6px;
+      border-top: 1px solid rgba(148, 163, 184, 0.18);
+      font-family: "Geist Mono", monospace;
+      font-size: 7px;
+      color: #94a3b8;
+    }
+    .stage-pillars strong { color: #e2e8f0; display: block; font-size: 7.5px; }
 
     /* === ACTION BANNER === */
     .banner {
@@ -612,15 +619,15 @@
             <div>
               <label for="includeInfographic"><span>Attach Infographic</span></label>
               <select id="includeInfographic">
-                <option value="true">Yes — Render 1080×1350 PNG</option>
+                <option value="true">Yes — Render 1600×900 (16:9) PNG</option>
                 <option value="false">No — Text-only post</option>
               </select>
             </div>
             <div>
-              <label for="templateSelect"><span>leadgenie.in Visual Theme</span></label>
+              <label for="templateSelect"><span>LeadGenie 16:9 Executive Theme</span></label>
               <select id="templateSelect">
-                <option value="editorial_light">LeadGenie Light Stone</option>
-                <option value="signal_dark">LeadGenie Dark Studio (Comparison)</option>
+                <option value="signal_dark">Intelligence Card (Before → After)</option>
+                <option value="editorial_light">3-Stage Playbook (Step 01 → 02 → 03)</option>
               </select>
             </div>
           </div>
@@ -1002,123 +1009,146 @@
       $("previewCommentWrap").style.display = comment ? "block" : "none";
       $("previewComment").textContent = comment;
 
-      // Pixel-accurate 4:5 infographic preview
+      // Executive 16:9 LeadGenie Midnight Navy preview
+      $("previewBadge").textContent = showIg ? "16:9 Executive" : "Text Only";
       const stageWrap = $("previewStageWrap");
       stageWrap.replaceChildren();
       if (!showIg) return;
 
       const tpl = $("templateSelect").value;
-      const isDark = tpl === "signal_dark";
+      const isIntel = tpl === "signal_dark";
+      const ig = STATE.selected?.infographic || {};
+      const pts = $("igPoints").value.split("\n").map((s) => s.trim()).filter(Boolean).slice(0, 4);
+
       const stage = document.createElement("div");
-      stage.className = `card-stage ${isDark ? "stage-dark" : "stage-light"}`;
+      stage.className = "card-stage";
 
-      const topBlock = document.createElement("div");
-      const head = document.createElement("div");
-      head.className = "stage-head";
-      const pill = document.createElement("span");
-      pill.className = "stage-pill";
-      pill.textContent = $("igEyebrow").value || "DELIVERABILITY OS";
+      const top = document.createElement("div");
+      top.className = "stage-top" + (isIntel ? " center" : "");
       const brand = document.createElement("span");
-      brand.style.cssText = "font-weight:700; font-size:12px;";
+      brand.className = "stage-brand";
       brand.textContent = "LeadGenie";
-      head.append(pill, brand);
+      top.append(brand);
+      if (!isIntel) {
+        const nav = document.createElement("span");
+        nav.className = "stage-nav-pillars";
+        nav.textContent = "DISCOVER | UNDERSTAND | QUALIFY | OUTREACH";
+        top.append(nav);
+      }
 
+      const hero = document.createElement("div");
+      hero.className = "stage-hero";
       const h = document.createElement("div");
       h.className = "stage-headline";
       h.textContent = $("igHeadline").value || "Your headline appears here";
-      topBlock.append(head, h);
-
+      hero.append(h);
       const subText = $("igSubhead").value.trim();
       if (subText) {
         const sub = document.createElement("div");
         sub.className = "stage-sub";
         sub.textContent = subText;
-        topBlock.append(sub);
+        hero.append(sub);
       }
 
       const middle = document.createElement("div");
-      const pts = $("igPoints").value.split("\n").map((s) => s.trim()).filter(Boolean).slice(0, 4);
+      if (isIntel) {
+        middle.className = "stage-intel-grid";
 
-      if (isDark) {
-        const ig = STATE.selected?.infographic || {};
-        const headers = document.createElement("div");
-        headers.className = "stage-vs-headers";
-
-        const hOld = document.createElement("div");
-        hOld.className = "stage-vs-badge old";
-        const hOldTxt = document.createElement("span");
-        hOldTxt.textContent = ig.left_title || "WHAT BREAKS";
-        const hOldX = document.createElement("span");
-        hOldX.textContent = "✕";
-        hOld.append(hOldTxt, hOldX);
-
-        const hNew = document.createElement("div");
-        hNew.className = "stage-vs-badge new";
-        const hNewTxt = document.createElement("span");
-        hNewTxt.textContent = ig.right_title || "WHAT WORKS";
-        const hNewOk = document.createElement("span");
-        hNewOk.textContent = "✓";
-        hNew.append(hNewTxt, hNewOk);
-
-        headers.append(hOld, hNew);
-        topBlock.append(headers);
-
-        middle.className = "stage-vs-rows";
-        const leftList = (ig.left_items || ["Single primary domain", "Stale CSV lists", "Open tracking on", "Hard 30-min call CTA"]).slice(0, 4);
-        const rightList = (pts.length ? pts : ig.right_items || ["Isolated warmed domains", "Live website enrichment", "Pre-send governor", "Low-friction soft CTA"]).slice(0, 4);
-        const rowCount = Math.max(leftList.length, rightList.length);
-
-        for (let i = 0; i < rowCount; i++) {
-          const row = document.createElement("div");
-          row.className = "stage-vs-row";
-
-          const cOld = document.createElement("div");
-          cOld.className = "stage-cell old";
-          const mOld = document.createElement("span");
-          mOld.className = "stage-mark old";
-          mOld.textContent = "✕";
-          const tOld = document.createElement("span");
-          tOld.textContent = leftList[i] || "";
-          cOld.append(mOld, tOld);
-
-          const cNew = document.createElement("div");
-          cNew.className = "stage-cell new";
-          const mNew = document.createElement("span");
-          mNew.className = "stage-mark new";
-          mNew.textContent = "✓";
-          const tNew = document.createElement("span");
-          tNew.textContent = rightList[i] || "";
-          cNew.append(mNew, tNew);
-
-          row.append(cOld, cNew);
-          middle.append(row);
+        const leftBox = document.createElement("div");
+        leftBox.className = "stage-box";
+        const lt = document.createElement("div");
+        lt.className = "stage-box-title";
+        lt.textContent = ig.left_title || "Basic Outbound";
+        const lList = document.createElement("div");
+        lList.className = "stage-list";
+        for (const item of (ig.left_items || ["Static CSV lists", "Generic 250-word pitch", "Primary domain blast", "Zero signal context"]).slice(0, 4)) {
+          const r = document.createElement("div");
+          r.className = "stage-row";
+          const ic = document.createElement("span");
+          ic.className = "stage-icon old";
+          ic.textContent = "✕";
+          const tx = document.createElement("span");
+          tx.textContent = item;
+          r.append(ic, tx);
+          lList.append(r);
         }
+        leftBox.append(lt, lList);
+
+        const arrow = document.createElement("div");
+        arrow.className = "stage-arrow-orb";
+        arrow.textContent = "→";
+
+        const rightBox = document.createElement("div");
+        rightBox.className = "stage-box glow";
+        const rt = document.createElement("div");
+        rt.className = "stage-box-title";
+        const rtTxt = document.createElement("span");
+        rtTxt.textContent = ig.right_title || "Actionable Intelligence";
+        const pill = document.createElement("span");
+        pill.className = "stage-box-pill";
+        pill.textContent = `★ ${$("igEyebrow").value || "LeadGenie"}`;
+        rt.append(rtTxt, pill);
+
+        const rList = document.createElement("div");
+        rList.className = "stage-list";
+        (pts.length ? pts : ig.right_items || ["Under 80 words", "Live website signals", "Deliverability governor", "Low-friction soft CTA"]).slice(0, 4).forEach((item, idx) => {
+          const r = document.createElement("div");
+          r.className = "stage-row";
+          const ic = document.createElement("span");
+          ic.className = "stage-icon new";
+          ic.textContent = `0${idx + 1}`;
+          const tx = document.createElement("span");
+          tx.style.fontWeight = "600";
+          tx.textContent = item;
+          r.append(ic, tx);
+          rList.append(r);
+        });
+        rightBox.append(rt, rList);
+        middle.append(leftBox, arrow, rightBox);
       } else {
-        middle.className = "stage-points";
-        pts.forEach((pt, idx) => {
-          const row = document.createElement("div");
-          row.className = "stage-pt";
-          const num = document.createElement("span");
-          num.className = "stage-pt-num";
-          num.textContent = `0${idx + 1}`;
-          const txt = document.createElement("span");
-          txt.textContent = pt;
-          row.append(num, txt);
-          middle.append(row);
+        middle.className = "stage-3col";
+        const steps = (pts.length ? pts : ["Isolate secondary sending domains", "Rotate across warmed inboxes", "Disable open-tracking pixels"]).slice(0, 3);
+        steps.forEach((stepTxt, idx) => {
+          if (idx > 0) {
+            const arr = document.createElement("div");
+            arr.className = "stage-3arrow";
+            arr.textContent = "→";
+            middle.append(arr);
+          }
+          const card = document.createElement("div");
+          card.className = "stage-box" + (idx === 1 ? " glow" : "");
+          const st = document.createElement("div");
+          st.className = "stage-box-title";
+          st.style.color = idx === 0 ? "#80d39b" : "#93c5fd";
+          st.textContent = `STEP 0${idx + 1}`;
+          const body = document.createElement("div");
+          body.className = "stage-list";
+          body.style.fontSize = "8.5px";
+          body.style.fontWeight = "600";
+          body.style.color = "#f8fafc";
+          body.style.padding = "8px";
+          body.textContent = stepTxt;
+          card.append(st, body);
+          middle.append(card);
         });
       }
 
-      const foot = document.createElement("div");
-      foot.className = "stage-foot";
-      const fl = document.createElement("span");
-      fl.textContent = "LeadGenie · Autonomous B2B Outbound";
-      const fr = document.createElement("span");
-      fr.style.color = isDark ? "#7b9aff" : "#446df6";
-      fr.style.fontWeight = "700";
-      fr.textContent = "leadgenie.in";
-      foot.append(fl, fr);
+      const pillars = document.createElement("div");
+      pillars.className = "stage-pillars";
+      [
+        ["DISCOVER", "Find businesses"],
+        ["UNDERSTAND", "Uncover signals"],
+        ["QUALIFY", "Focus on fit"],
+        ["OUTREACH", "Turn into pipeline"],
+      ].forEach(([name, desc]) => {
+        const p = document.createElement("div");
+        const s = document.createElement("strong");
+        s.textContent = name;
+        p.append(s, document.createTextNode(desc));
+        pillars.append(p);
+      });
 
-      stage.append(topBlock, middle, foot);
+      stage.append(top, hero, middle, pillars);
       stageWrap.append(stage);
     }
 
