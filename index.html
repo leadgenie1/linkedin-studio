@@ -802,8 +802,26 @@
     }
 
     async function loadStudioData() {
+      const bannerEl = $("statusBanner");
+      bannerEl.className = "banner";
       try {
         if (STATE.token) {
+          // Verify repo access explicitly so 401/403/404 errors are never hidden
+          try {
+            await ghApi("");
+          } catch (repoErr) {
+            showBanner(
+              `Cannot access ${STATE.repo} (${repoErr.message}). Make sure your Fine-Grained PAT is scoped to "leadgenie-linkedin-automation" (not "linkedin-studio") with Contents: Read & Write + Actions: Read.`,
+              "error"
+            );
+            STATE.data = { drafts: [], queued: [], published: [] };
+            $("count-drafts").textContent = "0";
+            $("count-queued").textContent = "0";
+            $("count-published").textContent = "0";
+            renderList();
+            return;
+          }
+
           const [drafts, queued, published] = await Promise.all([
             loadDirFromGitHub("posts/drafts"),
             loadDirFromGitHub("posts/queue"),
@@ -814,6 +832,11 @@
           const res = await fetch("./data/index.json", { cache: "no-store" });
           if (res.ok) {
             STATE.data = await res.json();
+          } else {
+            showBanner(
+              'Click "GitHub Settings" in the top right and paste a Fine-Grained PAT scoped to leadgenie1/leadgenie-linkedin-automation to load your private drafts.',
+              "info"
+            );
           }
         }
       } catch (err) {
