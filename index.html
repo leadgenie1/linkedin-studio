@@ -15,7 +15,7 @@
   <title>LeadGenie — LinkedIn Approval Studio</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600;700&family=Geist:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Geist+Mono:wght@400;500;600;700&family=Geist:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
   <style>
     /* === LEADGENIE.IN DESIGN TOKENS (Native light-dark() + color-scheme) === */
     :root {
@@ -513,6 +513,86 @@
     }
     .stage-pillars strong { color: #e2e8f0; display: block; font-size: 7.5px; }
 
+    /* === CANVA BOLD POSTER 4:5 PREVIEW === */
+    .card-stage.canva-bold {
+      aspect-ratio: 4 / 5;
+      background-color: #111214;
+      background-image:
+        radial-gradient(circle at 6% 24%, rgba(255, 255, 255, 0.14) 0%, rgba(123, 154, 255, 0.06) 24%, transparent 52%),
+        radial-gradient(circle at 86% 78%, rgba(255, 255, 255, 0.15) 0%, rgba(68, 109, 246, 0.08) 28%, transparent 56%);
+      padding: 22px 24px 20px;
+      border-color: rgba(255, 255, 255, 0.14);
+    }
+    .cb-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .cb-brand {
+      font-size: 11px;
+      font-weight: 700;
+      color: #a5b8ff;
+      line-height: 1.1;
+    }
+    .cb-brand span { display: block; font-size: 8.5px; font-weight: 500; color: #7b9aff; }
+    .cb-ring {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255, 255, 255, 0.85);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      color: #ffffff;
+    }
+    .cb-center {
+      margin: auto 0;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .cb-eyebrow {
+      font-family: "Barlow Condensed", sans-serif;
+      font-size: 28px;
+      font-weight: 500;
+      line-height: 0.96;
+      text-transform: uppercase;
+      color: #a5b8ff;
+      margin-bottom: 4px;
+    }
+    .cb-headline {
+      font-family: "Barlow Condensed", sans-serif;
+      font-size: 38px;
+      font-weight: 600;
+      line-height: 0.96;
+      text-transform: uppercase;
+      color: #ffffff;
+    }
+    .cb-bullets {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .cb-bullet {
+      display: grid;
+      grid-template-columns: 16px 1fr;
+      gap: 8px;
+      align-items: start;
+      font-family: "Barlow Condensed", sans-serif;
+      font-size: 16px;
+      font-weight: 500;
+      line-height: 1.12;
+      text-transform: uppercase;
+      color: #f4f4f5;
+    }
+    .cb-spark { color: #a5b8ff; font-size: 15px; line-height: 1.05; }
+    .cb-foot {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10px;
+    }
+
     /* === ACTION BANNER === */
     .banner {
       padding: 10px 14px;
@@ -626,8 +706,9 @@
             <div>
               <label for="templateSelect"><span>LeadGenie 16:9 Executive Theme</span></label>
               <select id="templateSelect">
-                <option value="signal_dark">Intelligence Card (Before → After)</option>
-                <option value="editorial_light">3-Stage Playbook (Step 01 → 02 → 03)</option>
+                <option value="canva_bold">Bold Poster (Canva 4:5 Tech Style)</option>
+                <option value="signal_dark">Intelligence Card (16:9 Before → After)</option>
+                <option value="editorial_light">3-Stage Playbook (16:9 Step 01 → 02 → 03)</option>
               </select>
             </div>
           </div>
@@ -1009,16 +1090,80 @@
       $("previewCommentWrap").style.display = comment ? "block" : "none";
       $("previewComment").textContent = comment;
 
-      // Executive 16:9 LeadGenie Midnight Navy preview
-      $("previewBadge").textContent = showIg ? "16:9 Executive" : "Text Only";
+      // Executive 16:9 OR Canva 4:5 Bold Poster preview
+      const tpl = $("templateSelect").value;
+      const isCanva = tpl === "canva_bold";
+      $("previewBadge").textContent = !showIg ? "Text Only" : isCanva ? "Canva 4:5 Bold" : "16:9 Executive";
       const stageWrap = $("previewStageWrap");
       stageWrap.replaceChildren();
       if (!showIg) return;
 
-      const tpl = $("templateSelect").value;
-      const isIntel = tpl === "signal_dark";
       const ig = STATE.selected?.infographic || {};
       const pts = $("igPoints").value.split("\n").map((s) => s.trim()).filter(Boolean).slice(0, 4);
+
+      if (isCanva) {
+        const stage = document.createElement("div");
+        stage.className = "card-stage canva-bold";
+
+        const top = document.createElement("div");
+        top.className = "cb-top";
+        const brand = document.createElement("div");
+        brand.className = "cb-brand";
+        brand.append(document.createTextNode("LeadGenie"));
+        const bSub = document.createElement("span");
+        bSub.textContent = "Outbound AI";
+        brand.append(bSub);
+        const ring = document.createElement("div");
+        ring.className = "cb-ring";
+        ring.textContent = "→";
+        top.append(brand, ring);
+
+        const center = document.createElement("div");
+        center.className = "cb-center";
+        const headWrap = document.createElement("div");
+        const ey = document.createElement("div");
+        ey.className = "cb-eyebrow";
+        ey.textContent = $("igEyebrow").value || "DO YOU KNOW";
+        const hl = document.createElement("div");
+        hl.className = "cb-headline";
+        hl.textContent = $("igHeadline").value || "YOUR HEADLINE HERE";
+        headWrap.append(ey, hl);
+        center.append(headWrap);
+
+        if (pts.length) {
+          const bl = document.createElement("div");
+          bl.className = "cb-bullets";
+          for (const p of pts.slice(0, 3)) {
+            const row = document.createElement("div");
+            row.className = "cb-bullet";
+            const sp = document.createElement("span");
+            sp.className = "cb-spark";
+            sp.textContent = "✳";
+            const tx = document.createElement("span");
+            tx.textContent = p;
+            row.append(sp, tx);
+            bl.append(row);
+          }
+          center.append(bl);
+        }
+
+        const foot = document.createElement("div");
+        foot.className = "cb-foot";
+        const fl = document.createElement("span");
+        fl.style.color = "#e4e4e7";
+        fl.textContent = "www.leadgenie.in";
+        const fr = document.createElement("span");
+        fr.style.color = "#a5b8ff";
+        fr.style.fontWeight = "600";
+        fr.textContent = "Autonomous B2B Outbound";
+        foot.append(fl, fr);
+
+        stage.append(top, center, foot);
+        stageWrap.append(stage);
+        return;
+      }
+
+      const isIntel = tpl === "signal_dark";
 
       const stage = document.createElement("div");
       stage.className = "card-stage";
