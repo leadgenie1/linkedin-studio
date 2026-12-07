@@ -554,7 +554,7 @@
     }
     .ed-brand { font-size: 11px; font-weight: 700; color: #ffffff; letter-spacing: -0.02em; }
     .ed-meta { text-align: right; line-height: 1.25; }
-    .ed-read { font-size: 9.5px; font-weight: 700; color: #80d39b; }
+    .ed-read { font-size: 9.5px; font-weight: 700; color: #5b82ff; }
     .ed-page { font-size: 9px; color: #9ca3af; }
     .ed-cover {
       position: relative;
@@ -574,14 +574,14 @@
       line-height: 0.96;
       font-weight: 800;
       letter-spacing: -0.04em;
-      color: #80d39b;
+      color: #5b82ff;
       display: block;
       margin: 2px 0 4px;
     }
     .ed-sticker {
       display: inline-block;
-      background: #80d39b;
-      color: #0c0e0e;
+      background: #446df6;
+      color: #ffffff;
       font-size: 40px;
       font-weight: 800;
       line-height: 1.02;
@@ -589,7 +589,7 @@
       padding: 4px 12px 7px;
       margin-top: 6px;
       transform: rotate(-2.2deg);
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+      box-shadow: 0 8px 20px rgba(68, 109, 246, 0.35);
     }
     .ed-sub {
       margin-top: 16px;
@@ -1154,7 +1154,7 @@
         const idx = Math.max(0, Math.min(STATE.slideIdx, slides.length - 1));
         STATE.slideIdx = idx;
         const s = slides[idx];
-        const accent = carousel.accent_color || "#80D39B";
+        const accent = carousel.accent_color || "#5B82FF";
         $("previewBadge").textContent = `4:5 Carousel (${slides.length} slides)`;
 
         const shell = document.createElement("div");
@@ -1204,7 +1204,7 @@
           if (s.line1) { const el = document.createElement("span"); el.className = "ed-italic"; el.textContent = s.line1; mid.append(el); }
           if (s.line2) { const el = document.createElement("span"); el.className = "ed-accent"; el.style.color = accent; el.textContent = s.line2; mid.append(el); }
           if (s.line3) { const el = document.createElement("span"); el.className = "ed-italic"; el.textContent = s.line3; mid.append(el); }
-          if (s.sticker) { const el = document.createElement("div"); el.className = "ed-sticker"; el.style.background = accent; el.textContent = s.sticker; mid.append(el); }
+          if (s.sticker) { const el = document.createElement("div"); el.className = "ed-sticker"; el.style.background = "#446DF6"; el.style.color = "#ffffff"; el.textContent = s.sticker; mid.append(el); }
           if (s.subhead) { const el = document.createElement("p"); el.className = "ed-sub"; el.textContent = s.subhead; mid.append(el); }
         } else if (s.kind === "close") {
           mid.className = "ed-close";
