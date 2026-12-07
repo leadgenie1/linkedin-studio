@@ -635,38 +635,63 @@
     .c-light-stone .ed-body-h,
     .c-light-stone .ed-close-h { color: #446df6; }
     .c-light-stone .ed-rule { background: #18181b; }
-    .stage-bench-grid {
-      display: grid;
-      grid-template-columns: 0.78fr 1.22fr;
-      gap: 12px;
-      align-items: center;
-      margin: auto 0;
-    }
-    .stage-stat-box {
-      background: linear-gradient(160deg, rgba(16, 32, 68, 0.94), rgba(10, 20, 44, 0.94));
-      border: 1px solid rgba(96, 165, 250, 0.52);
+    .stage-poster {
+      aspect-ratio: 4 / 5;
+      width: 100%;
       border-radius: 12px;
-      padding: 16px 10px;
-      text-align: center;
+      overflow: hidden;
+      position: relative;
+      background-color: #0e1015;
+      color: #f8fafc;
+      font-family: "Plus Jakarta Sans", -apple-system, sans-serif;
+      padding: 26px 28px 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border: 1px solid #26282c;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.42);
     }
-    .stage-stat-val {
-      font-size: 38px;
+    .ed-bg-photo {
+      position: absolute;
+      inset: 0;
+      background-size: cover;
+      background-position: center;
+      pointer-events: none;
+    }
+    .ed-bg-scrim {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(11, 13, 18, 0.84) 0%, rgba(11, 13, 18, 0.32) 48%, rgba(11, 13, 18, 0.90) 100%);
+      pointer-events: none;
+    }
+    .stage-poster-h {
+      font-size: 32px;
+      line-height: 1.02;
       font-weight: 800;
-      line-height: 0.95;
-      color: #93c5fd;
-      letter-spacing: -0.04em;
+      letter-spacing: -0.03em;
+      color: #ffffff;
     }
-    .stage-stat-lbl {
-      margin-top: 6px;
-      font-family: "Geist Mono", monospace;
-      font-size: 7.5px;
-      color: #93c5fd;
-      text-transform: uppercase;
+    .stage-poster-pts {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin: auto 0 14px;
+    }
+    .stage-poster-pt {
+      font-size: 11px;
+      line-height: 1.35;
+      color: #f1f5f9;
+      display: flex;
+      gap: 7px;
     }
     .stage-quote-card {
       aspect-ratio: 4 / 5;
       width: 100%;
       border-radius: 12px;
+      overflow: hidden;
+      position: relative;
       background-color: #0e1015;
       background-image: radial-gradient(circle at 20% 15%, rgba(68, 109, 246, 0.22), transparent 55%);
       color: #f8fafc;
@@ -890,18 +915,15 @@
               </select>
             </div>
             <div>
-              <label for="templateSelect"><span>LeadGenie Executive Theme</span></label>
+              <label for="templateSelect"><span>LeadGenie Editorial Theme</span></label>
               <select id="templateSelect">
                 <optgroup label="Multi-Slide Carousels (4:5 PDF)">
-                  <option value="carousel_editorial_blue">Carousel · Editorial Chalk &amp; Blue (DAHdE8hrpiM)</option>
-                  <option value="carousel_tech_condensed">Carousel · Condensed Bold Tech (DAHdEzp99aI)</option>
+                  <option value="carousel_editorial_blue">Carousel · Editorial Obsidian Blue</option>
                   <option value="carousel_light_stone">Carousel · LeadGenie Light Stone</option>
                 </optgroup>
-                <optgroup label="Single-Page Executive Graphics (PNG)">
-                  <option value="signal_dark">Single Page · Before → After Intelligence (16:9)</option>
-                  <option value="editorial_light">Single Page · 3-Stage Executive Playbook (16:9)</option>
-                  <option value="single_benchmark_card">Single Page · Hero Benchmark Stat (16:9)</option>
-                  <option value="single_quote_card">Single Page · Founder Conviction Card (4:5)</option>
+                <optgroup label="Single-Page Editorial Art (4:5 PNG · Nano Banana)">
+                  <option value="single_editorial_poster">Single Page · Editorial Art Poster</option>
+                  <option value="single_quote_card">Single Page · Founder Conviction Card</option>
                 </optgroup>
               </select>
             </div>
@@ -910,11 +932,11 @@
           <div id="infographicFields">
             <div class="row-2 field">
               <div>
-                <label for="igEyebrow"><span>Card Eyebrow / Hero Stat (e.g. 58%)</span></label>
+                <label for="igEyebrow"><span>Eyebrow / Sticker Tag</span></label>
                 <input id="igEyebrow" type="text" />
               </div>
               <div>
-                <label for="igHeadline"><span>Card Headline</span></label>
+                <label for="igHeadline"><span>Headline</span></label>
                 <input id="igHeadline" type="text" />
               </div>
             </div>
@@ -1030,6 +1052,7 @@
       data: { drafts: [], queued: [], published: [], feedback_memory: "" },
       selected: null,
       slideIdx: 0,
+      assetCache: {},
     };
 
     const $ = (id) => document.getElementById(id);
@@ -1105,6 +1128,30 @@
         throw new Error(err.message || `GitHub API error (HTTP ${res.status})`);
       }
       return res.json();
+    }
+
+    async function fetchAssetDataUri(assetPath) {
+      if (!assetPath) return "";
+      if (STATE.assetCache[assetPath]) return STATE.assetCache[assetPath];
+      const ext = assetPath.split(".").pop().toLowerCase();
+      const mime = ext === "png" ? "image/png" : (ext === "webp" ? "image/webp" : "image/jpeg");
+      try {
+        if (STATE.token) {
+          const clean = assetPath.replace(/^\/+/, "");
+          const file = await ghApi(`/contents/${clean}`);
+          let b64 = (file.content || "").replace(/\n/g, "");
+          if (!b64 && file.sha) {
+            const blob = await ghApi(`/git/blobs/${file.sha}`);
+            b64 = (blob.content || "").replace(/\n/g, "");
+          }
+          if (b64) {
+            const uri = `data:${mime};base64,${b64}`;
+            STATE.assetCache[assetPath] = uri;
+            return uri;
+          }
+        }
+      } catch (_) {}
+      return "";
     }
 
     async function loadDirFromGitHub(dir) {
@@ -1228,20 +1275,28 @@
       $("includeInfographic").value = String(Boolean(post.include_infographic));
       const ig = post.infographic || {};
       const car = post.carousel;
-      let selectedTpl = ig.template || "signal_dark";
+      let selectedTpl = ig.template || "single_editorial_poster";
+      if (!["carousel_editorial_blue", "carousel_light_stone", "single_editorial_poster", "single_quote_card"].includes(selectedTpl)) {
+        selectedTpl = "single_editorial_poster";
+      }
       if (car && Array.isArray(car.slides) && car.slides.length > 0) {
-        let t = car.theme || "editorial_blue";
-        if (t === "midnight_framework") t = "tech_condensed";
-        selectedTpl = t.startsWith("carousel_") ? t : `carousel_${t}`;
+        const t = car.theme === "light_stone" ? "light_stone" : "editorial_blue";
+        selectedTpl = `carousel_${t}`;
       }
       $("templateSelect").value = selectedTpl;
-      $("igEyebrow").value = ig.hero_stat || ig.eyebrow || "DELIVERABILITY OS";
+      $("igEyebrow").value = ig.eyebrow || "FIELD NOTE";
       $("igHeadline").value = ig.headline || "";
       $("igSubhead").value = ig.subhead || "";
       $("igPoints").value = (ig.points || []).join("\n");
       const isEditable = STATE.tab === "drafts";
       $("btnApprove").disabled = !isEditable;
       renderPreview();
+      const assetPath = post.image_asset || car?.image_asset || ig?.image_asset;
+      if (assetPath && !STATE.assetCache[assetPath]) {
+        fetchAssetDataUri(assetPath).then((uri) => {
+          if (uri && STATE.selected?.id === post.id) renderPreview();
+        });
+      }
     }
 
     function collectEditedPost(approved) {
@@ -1262,11 +1317,10 @@
         ...(base.infographic || {}),
         template: chosenTpl,
         eyebrow: $("igEyebrow").value.trim() || "LEADGENIE",
-        hero_stat: chosenTpl === "single_benchmark_card" ? ($("igEyebrow").value.trim() || "58%") : (base.infographic?.hero_stat || undefined),
         headline: $("igHeadline").value.trim() || base.title || "LeadGenie Outbound Playbook",
         subhead: $("igSubhead").value.trim(),
         points,
-        handle: "leadgenie.in",
+        handle: "@leadgenie.in",
       };
       delete base._filename;
       delete base._sha;
@@ -1307,14 +1361,16 @@
       }
 
       const chosenTpl = $("templateSelect").value;
+      const assetPath = STATE.selected?.image_asset || STATE.selected?.carousel?.image_asset || STATE.selected?.infographic?.image_asset;
+      const bgUri = assetPath ? (STATE.assetCache[assetPath] || "") : "";
       const carousel = STATE.selected?.carousel;
       if (carousel && Array.isArray(carousel.slides) && carousel.slides.length > 0 && chosenTpl.startsWith("carousel_")) {
         const slides = carousel.slides;
         const idx = Math.max(0, Math.min(STATE.slideIdx, slides.length - 1));
         STATE.slideIdx = idx;
         const s = slides[idx];
-        const themeKey = chosenTpl.replace("carousel_", "");
-        const accent = themeKey === "tech_condensed" ? "#8AA4FF" : (themeKey === "light_stone" ? "#446DF6" : "#6C8CFF");
+        const themeKey = chosenTpl.replace("carousel_", "") === "light_stone" ? "light_stone" : "editorial_blue";
+        const accent = themeKey === "light_stone" ? "#446DF6" : "#6C8CFF";
         $("previewBadge").textContent = `4:5 PDF Carousel (${slides.length} slides)`;
 
         const shell = document.createElement("div");
@@ -1339,57 +1395,37 @@
         nav.append(btnPrev, counter, btnNext);
 
         const card = document.createElement("div");
-        card.className = "carousel-slide" + (themeKey === "light_stone" ? " c-light-stone" : (themeKey === "tech_condensed" ? " c-tech-condensed" : ""));
+        card.className = "carousel-slide" + (themeKey === "light_stone" ? " c-light-stone" : "");
+
+        if (bgUri && (s.kind === "cover" || s.kind === "close") && themeKey === "editorial_blue") {
+          const bg = document.createElement("div");
+          bg.className = "ed-bg-photo";
+          bg.style.backgroundImage = `url('${bgUri}')`;
+          bg.style.opacity = "0.26";
+          const scrim = document.createElement("div");
+          scrim.className = "ed-bg-scrim";
+          card.append(bg, scrim);
+        }
 
         const top = document.createElement("div");
         top.className = "ed-top";
         const b = document.createElement("div");
         b.className = "ed-brand";
         b.textContent = "LeadGenie";
-        if (themeKey === "tech_condensed") {
-          const arr = document.createElement("div");
-          arr.style.cssText = "width:24px;height:24px;border-radius:50%;border:1.5px solid rgba(255,255,255,0.75);display:flex;align-items:center;justify-content:center;font-size:12px;";
-          arr.textContent = "→";
-          top.append(b, arr);
-        } else {
-          const meta = document.createElement("div");
-          meta.className = "ed-meta";
-          const rm = document.createElement("div");
-          rm.className = "ed-read";
-          rm.style.color = accent;
-          rm.textContent = idx < slides.length - 1 ? "Read More" : "Follow";
-          const pg = document.createElement("div");
-          pg.className = "ed-page";
-          pg.textContent = `Page 0${idx + 1}/0${slides.length}`;
-          meta.append(rm, pg);
-          top.append(b, meta);
-        }
+        const meta = document.createElement("div");
+        meta.className = "ed-meta";
+        const rm = document.createElement("div");
+        rm.className = "ed-read";
+        rm.style.color = accent;
+        rm.textContent = idx < slides.length - 1 ? "Read More" : "Follow";
+        const pg = document.createElement("div");
+        pg.className = "ed-page";
+        pg.textContent = `Page 0${idx + 1}/0${slides.length}`;
+        meta.append(rm, pg);
+        top.append(b, meta);
 
         const mid = document.createElement("div");
-        if (themeKey === "tech_condensed") {
-          if (s.kind === "cover") {
-            mid.className = "ed-cover";
-            const k = document.createElement("span"); k.className = "cond-kicker"; k.textContent = s.line1 || "STOP GUESSING";
-            const t = document.createElement("span"); t.className = "cond-title"; t.textContent = [s.line2, s.line3, s.sticker].filter(Boolean).join(" ");
-            mid.append(k, t);
-            if (s.subhead) { const p = document.createElement("p"); p.className = "ed-sub"; p.textContent = s.subhead; mid.append(p); }
-          } else if (s.kind === "close") {
-            mid.className = "ed-cover";
-            const h = document.createElement("span"); h.className = "cond-kicker"; h.textContent = s.headline || "";
-            const p = document.createElement("p"); p.className = "ed-sub"; p.textContent = s.body || "";
-            mid.append(h, p);
-          } else {
-            mid.className = "ed-cover";
-            const row = document.createElement("div"); row.className = "cond-row";
-            const star = document.createElement("span"); star.className = "cond-star"; star.textContent = "✽";
-            const col = document.createElement("div");
-            const h = document.createElement("div"); h.className = "cond-h"; h.textContent = s.headline || "";
-            const p = document.createElement("div"); p.className = "ed-body-p"; p.textContent = s.body || "";
-            col.append(h, p);
-            row.append(star, col);
-            mid.append(row);
-          }
-        } else if (s.kind === "cover") {
+        if (s.kind === "cover") {
           mid.className = "ed-cover";
           if (s.line1) { const el = document.createElement("span"); el.className = "ed-italic"; el.textContent = s.line1; mid.append(el); }
           if (s.line2) { const el = document.createElement("span"); el.className = "ed-accent"; el.style.color = accent; el.textContent = s.line2; mid.append(el); }
@@ -1414,15 +1450,12 @@
 
         const foot = document.createElement("div");
         foot.className = "ed-foot";
-        if (themeKey !== "tech_condensed") {
-          const rule = document.createElement("div"); rule.className = "ed-rule";
-          foot.append(rule);
-        }
+        const rule = document.createElement("div"); rule.className = "ed-rule";
         const row = document.createElement("div"); row.className = "ed-foot-row";
-        const hdl = document.createElement("span"); hdl.className = "ed-handle"; hdl.style.color = accent; hdl.textContent = carousel.handle || "leadgenie.in";
-        const sv = document.createElement("span"); sv.className = "ed-save"; sv.textContent = themeKey === "tech_condensed" ? (idx < slides.length - 1 ? "Swipe for more →" : "Save This Post") : "Save This Post 🔖";
+        const hdl = document.createElement("span"); hdl.className = "ed-handle"; hdl.style.color = accent; hdl.textContent = carousel.handle || "@leadgenie.in";
+        const sv = document.createElement("span"); sv.className = "ed-save"; sv.textContent = "Save This Post 🔖";
         row.append(hdl, sv);
-        foot.append(row);
+        foot.append(rule, row);
 
         card.append(top, mid, foot);
         shell.append(nav, card);
@@ -1430,30 +1463,37 @@
         return;
       }
 
-      // Single-page Executive Themes (4:5 Quote Card OR 16:9 Graphics)
+      // Single-page Nano Banana Editorial Themes (4:5 Poster or 4:5 Quote Card)
       const ig = STATE.selected?.infographic || {};
-      const pts = $("igPoints").value.split("\n").map((s) => s.trim()).filter(Boolean).slice(0, 4);
+      const pts = $("igPoints").value.split("\n").map((s) => s.trim()).filter(Boolean).slice(0, 3);
 
       if (chosenTpl === "single_quote_card") {
         $("previewBadge").textContent = "4:5 Conviction Card";
         const q = document.createElement("div");
         q.className = "stage-quote-card";
-        const qTop = document.createElement("div");
-        qTop.className = "ed-top";
+        if (bgUri) {
+          const bg = document.createElement("div"); bg.className = "ed-bg-photo"; bg.style.backgroundImage = `url('${bgUri}')`; bg.style.opacity = "0.24";
+          const sc = document.createElement("div"); sc.className = "ed-bg-scrim";
+          q.append(bg, sc);
+        }
+        const qTop = document.createElement("div"); qTop.className = "ed-top";
         const qb = document.createElement("span"); qb.className = "ed-brand"; qb.textContent = "LeadGenie";
         const qe = document.createElement("span"); qe.className = "ed-read"; qe.textContent = $("igEyebrow").value || "FOUNDER NOTE";
         qTop.append(qb, qe);
 
-        const qMid = document.createElement("div");
+        const qMid = document.createElement("div"); qMid.style.cssText = "position:relative;z-index:2;";
         const qh = document.createElement("div"); qh.className = "stage-quote-h"; qh.textContent = `“${$("igHeadline").value || "Your conviction headline"}”`;
         qMid.append(qh);
+        if (ig.sticker) {
+          const st = document.createElement("div"); st.className = "ed-sticker"; st.style.fontSize = "16px"; st.textContent = ig.sticker;
+          qMid.append(st);
+        }
         if ($("igSubhead").value.trim()) {
           const qs = document.createElement("p"); qs.className = "ed-sub"; qs.textContent = $("igSubhead").value.trim();
           qMid.append(qs);
         }
 
-        const qFoot = document.createElement("div");
-        qFoot.className = "ed-foot";
+        const qFoot = document.createElement("div"); qFoot.className = "ed-foot";
         const qr = document.createElement("div"); qr.className = "ed-rule";
         const qrow = document.createElement("div"); qrow.className = "ed-foot-row";
         const qhEl = document.createElement("span"); qhEl.className = "ed-handle"; qhEl.textContent = "@leadgenie.in";
@@ -1465,162 +1505,67 @@
         return;
       }
 
-      $("previewBadge").textContent = "16:9 Executive PNG";
-      const tpl = chosenTpl;
-      const isIntel = tpl === "signal_dark";
-      const isBench = tpl === "single_benchmark_card";
+      // Single-Page Editorial Art Poster (Nano Banana Powered)
+      $("previewBadge").textContent = bgUri ? "4:5 Editorial Poster (Nano Banana)" : "4:5 Editorial Poster";
+      const poster = document.createElement("div");
+      poster.className = "stage-poster";
+      if (bgUri) {
+        const bg = document.createElement("div");
+        bg.className = "ed-bg-photo";
+        bg.style.backgroundImage = `url('${bgUri}')`;
+        bg.style.opacity = "0.82";
+        poster.append(bg);
+      }
+      const scrim = document.createElement("div");
+      scrim.className = "ed-bg-scrim";
+      poster.append(scrim);
 
-      const stage = document.createElement("div");
-      stage.className = "card-stage";
+      const pTop = document.createElement("div"); pTop.className = "ed-top";
+      const pb = document.createElement("span"); pb.className = "ed-brand"; pb.textContent = "LeadGenie";
+      const pe = document.createElement("span"); pe.className = "ed-read"; pe.textContent = $("igEyebrow").value || "DELIVERABILITY";
+      pTop.append(pb, pe);
 
-      const top = document.createElement("div");
-      top.className = "stage-top" + (isIntel ? " center" : "");
-      const brand = document.createElement("span");
-      brand.className = "stage-brand";
-      brand.textContent = "LeadGenie";
-      top.append(brand);
-      if (!isIntel) {
-        const nav = document.createElement("span");
-        nav.className = "stage-nav-pillars";
-        nav.textContent = "DISCOVER | UNDERSTAND | QUALIFY | OUTREACH";
-        top.append(nav);
+      const pMid = document.createElement("div");
+      pMid.style.cssText = "position:relative; z-index:2; margin-top:12px;";
+      if (ig.kicker) {
+        const pk = document.createElement("span"); pk.className = "ed-italic"; pk.style.fontSize = "30px"; pk.textContent = ig.kicker;
+        pMid.append(pk);
+      }
+      const ph = document.createElement("div"); ph.className = "stage-poster-h"; ph.textContent = $("igHeadline").value || "Your headline";
+      pMid.append(ph);
+      if (ig.sticker) {
+        const ps = document.createElement("div"); ps.className = "ed-sticker"; ps.style.fontSize = "19px"; ps.textContent = ig.sticker;
+        pMid.append(ps);
+      }
+      if ($("igSubhead").value.trim()) {
+        const psub = document.createElement("p"); psub.className = "ed-sub"; psub.textContent = $("igSubhead").value.trim();
+        pMid.append(psub);
       }
 
-      const hero = document.createElement("div");
-      hero.className = "stage-hero";
-      const h = document.createElement("div");
-      h.className = "stage-headline";
-      h.textContent = $("igHeadline").value || "Your headline appears here";
-      hero.append(h);
-      const subText = $("igSubhead").value.trim();
-      if (subText) {
-        const sub = document.createElement("div");
-        sub.className = "stage-sub";
-        sub.textContent = subText;
-        hero.append(sub);
-      }
-
-      const middle = document.createElement("div");
-      if (isBench) {
-        middle.className = "stage-bench-grid";
-        const sb = document.createElement("div");
-        sb.className = "stage-stat-box";
-        const sv = document.createElement("div");
-        sv.className = "stage-stat-val";
-        sv.textContent = ig.hero_stat || $("igEyebrow").value || "58%";
-        const sl = document.createElement("div");
-        sl.className = "stage-stat-lbl";
-        sl.textContent = ig.stat_label || "KEY BENCHMARK";
-        sb.append(sv, sl);
-
-        const br = document.createElement("div");
-        br.className = "stage-list";
-        (pts.length ? pts : ["Keep Step 1 under 80 words", "Anchor in live site signals", "End with a soft CTA"]).slice(0, 3).forEach((item, i) => {
-          const r = document.createElement("div"); r.className = "stage-row";
-          const ic = document.createElement("span"); ic.className = "stage-icon new"; ic.textContent = `0${i + 1}`;
-          const tx = document.createElement("span"); tx.textContent = item;
-          r.append(ic, tx); br.append(r);
-        });
-        middle.append(sb, br);
-      } else if (isIntel) {
-        middle.className = "stage-intel-grid";
-
-        const leftBox = document.createElement("div");
-        leftBox.className = "stage-box";
-        const lt = document.createElement("div");
-        lt.className = "stage-box-title";
-        lt.textContent = ig.left_title || "Basic Outbound";
-        const lList = document.createElement("div");
-        lList.className = "stage-list";
-        for (const item of (ig.left_items || ["Static CSV lists", "Generic 250-word pitch", "Primary domain blast", "Zero signal context"]).slice(0, 4)) {
-          const r = document.createElement("div");
-          r.className = "stage-row";
-          const ic = document.createElement("span");
-          ic.className = "stage-icon old";
-          ic.textContent = "✕";
-          const tx = document.createElement("span");
-          tx.textContent = item;
-          r.append(ic, tx);
-          lList.append(r);
-        }
-        leftBox.append(lt, lList);
-
-        const arrow = document.createElement("div");
-        arrow.className = "stage-arrow-orb";
-        arrow.textContent = "→";
-
-        const rightBox = document.createElement("div");
-        rightBox.className = "stage-box glow";
-        const rt = document.createElement("div");
-        rt.className = "stage-box-title";
-        const rtTxt = document.createElement("span");
-        rtTxt.textContent = ig.right_title || "Actionable Intelligence";
-        const pill = document.createElement("span");
-        pill.className = "stage-box-pill";
-        pill.textContent = `★ ${$("igEyebrow").value || "LeadGenie"}`;
-        rt.append(rtTxt, pill);
-
-        const rList = document.createElement("div");
-        rList.className = "stage-list";
-        (pts.length ? pts : ig.right_items || ["Under 80 words", "Live website signals", "Deliverability governor", "Low-friction soft CTA"]).slice(0, 4).forEach((item, idx) => {
-          const r = document.createElement("div");
-          r.className = "stage-row";
-          const ic = document.createElement("span");
-          ic.className = "stage-icon new";
-          ic.textContent = `0${idx + 1}`;
-          const tx = document.createElement("span");
-          tx.style.fontWeight = "600";
-          tx.textContent = item;
-          r.append(ic, tx);
-          rList.append(r);
-        });
-        rightBox.append(rt, rList);
-        middle.append(leftBox, arrow, rightBox);
-      } else {
-        middle.className = "stage-3col";
-        const steps = (pts.length ? pts : ["Isolate secondary sending domains", "Rotate across warmed inboxes", "Disable open-tracking pixels"]).slice(0, 3);
-        steps.forEach((stepTxt, idx) => {
-          if (idx > 0) {
-            const arr = document.createElement("div");
-            arr.className = "stage-3arrow";
-            arr.textContent = "→";
-            middle.append(arr);
-          }
-          const card = document.createElement("div");
-          card.className = "stage-box" + (idx === 1 ? " glow" : "");
-          const st = document.createElement("div");
-          st.className = "stage-box-title";
-          st.style.color = idx === 0 ? "#80d39b" : "#93c5fd";
-          st.textContent = `STEP 0${idx + 1}`;
-          const body = document.createElement("div");
-          body.className = "stage-list";
-          body.style.fontSize = "8.5px";
-          body.style.fontWeight = "600";
-          body.style.color = "#f8fafc";
-          body.style.padding = "8px";
-          body.textContent = stepTxt;
-          card.append(st, body);
-          middle.append(card);
-        });
-      }
-
-      const pillars = document.createElement("div");
-      pillars.className = "stage-pillars";
-      [
-        ["DISCOVER", "Find businesses"],
-        ["UNDERSTAND", "Uncover signals"],
-        ["QUALIFY", "Focus on fit"],
-        ["OUTREACH", "Turn into pipeline"],
-      ].forEach(([name, desc]) => {
-        const p = document.createElement("div");
-        const s = document.createElement("strong");
-        s.textContent = name;
-        p.append(s, document.createTextNode(desc));
-        pillars.append(p);
+      const pPts = document.createElement("div");
+      pPts.className = "stage-poster-pts";
+      pts.forEach((pt, idx) => {
+        const line = document.createElement("div");
+        line.className = "stage-poster-pt";
+        const num = document.createElement("span");
+        num.style.cssText = "color:#6c8cff; font-weight:800;";
+        num.textContent = `0${idx + 1}.`;
+        const txt = document.createElement("span");
+        txt.textContent = pt;
+        line.append(num, txt);
+        pPts.append(line);
       });
 
-      stage.append(top, hero, middle, pillars);
-      stageWrap.append(stage);
+      const pFoot = document.createElement("div"); pFoot.className = "ed-foot";
+      const pr = document.createElement("div"); pr.className = "ed-rule";
+      const prow = document.createElement("div"); prow.className = "ed-foot-row";
+      const phEl = document.createElement("span"); phEl.className = "ed-handle"; phEl.textContent = "@leadgenie.in";
+      const psv = document.createElement("span"); psv.className = "ed-save"; psv.textContent = "Save This Post 🔖";
+      prow.append(phEl, psv);
+      pFoot.append(pr, prow);
+
+      poster.append(pTop, pMid, pPts, pFoot);
+      stageWrap.append(poster);
     }
 
     async function approvePost() {
