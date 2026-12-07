@@ -15,7 +15,7 @@
   <title>LeadGenie — LinkedIn Approval Studio</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Geist+Mono:wght@400;500;600;700&family=Geist:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600;700&family=Geist:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet" />
   <style>
     /* === LEADGENIE.IN DESIGN TOKENS (Native light-dark() + color-scheme) === */
     :root {
@@ -513,85 +513,134 @@
     }
     .stage-pillars strong { color: #e2e8f0; display: block; font-size: 7.5px; }
 
-    /* === CANVA BOLD POSTER 4:5 PREVIEW === */
-    .card-stage.canva-bold {
-      aspect-ratio: 4 / 5;
-      background-color: #111214;
-      background-image:
-        radial-gradient(circle at 6% 24%, rgba(255, 255, 255, 0.14) 0%, rgba(123, 154, 255, 0.06) 24%, transparent 52%),
-        radial-gradient(circle at 86% 78%, rgba(255, 255, 255, 0.15) 0%, rgba(68, 109, 246, 0.08) 28%, transparent 56%);
-      padding: 22px 24px 20px;
-      border-color: rgba(255, 255, 255, 0.14);
-    }
-    .cb-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    .cb-brand {
-      font-size: 11px;
-      font-weight: 700;
-      color: #a5b8ff;
-      line-height: 1.1;
-    }
-    .cb-brand span { display: block; font-size: 8.5px; font-weight: 500; color: #7b9aff; }
-    .cb-ring {
-      width: 28px;
-      height: 28px;
-      border-radius: 50%;
-      border: 1.5px solid rgba(255, 255, 255, 0.85);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 13px;
-      color: #ffffff;
-    }
-    .cb-center {
-      margin: auto 0;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-    .cb-eyebrow {
-      font-family: "Barlow Condensed", sans-serif;
-      font-size: 28px;
-      font-weight: 500;
-      line-height: 0.96;
-      text-transform: uppercase;
-      color: #a5b8ff;
-      margin-bottom: 4px;
-    }
-    .cb-headline {
-      font-family: "Barlow Condensed", sans-serif;
-      font-size: 38px;
-      font-weight: 600;
-      line-height: 0.96;
-      text-transform: uppercase;
-      color: #ffffff;
-    }
-    .cb-bullets {
+    /* === EDITORIAL 4:5 SWIPEABLE CAROUSEL STAGE (Inspired by DAHdE8hrpiM + EAGL8pZhCBg) === */
+    .carousel-shell {
       display: flex;
       flex-direction: column;
       gap: 10px;
     }
-    .cb-bullet {
-      display: grid;
-      grid-template-columns: 16px 1fr;
+    .carousel-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
       gap: 8px;
-      align-items: start;
-      font-family: "Barlow Condensed", sans-serif;
-      font-size: 16px;
-      font-weight: 500;
-      line-height: 1.12;
-      text-transform: uppercase;
-      color: #f4f4f5;
+      font-family: "Geist Mono", monospace;
+      font-size: 11px;
+      color: var(--muted);
     }
-    .cb-spark { color: #a5b8ff; font-size: 15px; line-height: 1.05; }
-    .cb-foot {
+    .carousel-slide {
+      aspect-ratio: 4 / 5;
+      width: 100%;
+      border-radius: 12px;
+      overflow: hidden;
+      position: relative;
+      background-color: #141517;
+      background-image: radial-gradient(circle at 50% 45%, rgba(255, 255, 255, 0.03) 0%, rgba(0, 0, 0, 0.42) 100%);
+      color: #f4f5f7;
+      font-family: "Plus Jakarta Sans", -apple-system, sans-serif;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 26px 28px 24px;
+      border: 1px solid #26282c;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.42);
+    }
+    .ed-top {
       display: flex;
       justify-content: space-between;
-      font-size: 10px;
+      align-items: flex-start;
+      position: relative;
+      z-index: 2;
     }
+    .ed-brand { font-size: 11px; font-weight: 700; color: #ffffff; letter-spacing: -0.02em; }
+    .ed-meta { text-align: right; line-height: 1.25; }
+    .ed-read { font-size: 9.5px; font-weight: 700; color: #80d39b; }
+    .ed-page { font-size: 9px; color: #9ca3af; }
+    .ed-cover {
+      position: relative;
+      z-index: 2;
+      margin: auto 0;
+    }
+    .ed-italic {
+      font-family: "Instrument Serif", Georgia, serif;
+      font-style: italic;
+      font-size: 38px;
+      line-height: 1.02;
+      color: #ffffff;
+      display: block;
+    }
+    .ed-accent {
+      font-size: 42px;
+      line-height: 0.96;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      color: #80d39b;
+      display: block;
+      margin: 2px 0 4px;
+    }
+    .ed-sticker {
+      display: inline-block;
+      background: #80d39b;
+      color: #0c0e0e;
+      font-size: 40px;
+      font-weight: 800;
+      line-height: 1.02;
+      letter-spacing: -0.04em;
+      padding: 4px 12px 7px;
+      margin-top: 6px;
+      transform: rotate(-2.2deg);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+    }
+    .ed-sub {
+      margin-top: 16px;
+      font-size: 12px;
+      line-height: 1.45;
+      color: #d1d5db;
+    }
+    .ed-body {
+      position: relative;
+      z-index: 2;
+      margin: auto 0;
+      padding-left: 18px;
+    }
+    .ed-body-h {
+      font-size: 25px;
+      line-height: 1.1;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: #80d39b;
+      margin-bottom: 16px;
+    }
+    .ed-body-p {
+      font-size: 14.5px;
+      line-height: 1.5;
+      color: #f3f4f6;
+    }
+    .ed-close {
+      position: relative;
+      z-index: 2;
+      margin: auto 0;
+      text-align: center;
+      padding: 0 10px;
+    }
+    .ed-close-h {
+      font-size: 27px;
+      line-height: 1.1;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: #80d39b;
+      margin-bottom: 14px;
+    }
+    .ed-close-p {
+      font-size: 14px;
+      line-height: 1.48;
+      color: #f3f4f6;
+    }
+    .ed-foot { position: relative; z-index: 2; }
+    .ed-rule { height: 1px; background: rgba(255, 255, 255, 0.72); margin-bottom: 10px; }
+    .ed-foot-row { display: flex; justify-content: space-between; align-items: center; font-size: 10.5px; font-weight: 600; }
+    .ed-handle { color: #80d39b; }
+    .ed-save { color: #ffffff; display: inline-flex; align-items: center; gap: 5px; }
 
     /* === ACTION BANNER === */
     .banner {
@@ -706,9 +755,8 @@
             <div>
               <label for="templateSelect"><span>LeadGenie 16:9 Executive Theme</span></label>
               <select id="templateSelect">
-                <option value="canva_bold">Bold Poster (Canva 4:5 Tech Style)</option>
-                <option value="signal_dark">Intelligence Card (16:9 Before → After)</option>
-                <option value="editorial_light">3-Stage Playbook (16:9 Step 01 → 02 → 03)</option>
+                <option value="signal_dark">Intelligence Card (Before → After)</option>
+                <option value="editorial_light">3-Stage Playbook (Step 01 → 02 → 03)</option>
               </select>
             </div>
           </div>
@@ -836,6 +884,7 @@
       tab: "drafts",
       data: { drafts: [], queued: [], published: [], feedback_memory: "" },
       selected: null,
+      slideIdx: 0,
     };
 
     const $ = (id) => document.getElementById(id);
@@ -1027,6 +1076,7 @@
     }
 
     function populateEditor(post) {
+      STATE.slideIdx = 0;
       $("editorHeading").textContent = `${STATE.tab.toUpperCase()} · ${post.id}`;
       $("postText").value = post.text || "";
       $("firstComment").value = post.first_comment || "";
@@ -1090,80 +1140,106 @@
       $("previewCommentWrap").style.display = comment ? "block" : "none";
       $("previewComment").textContent = comment;
 
-      // Executive 16:9 OR Canva 4:5 Bold Poster preview
-      const tpl = $("templateSelect").value;
-      const isCanva = tpl === "canva_bold";
-      $("previewBadge").textContent = !showIg ? "Text Only" : isCanva ? "Canva 4:5 Bold" : "16:9 Executive";
+      // Editorial Multi-Slide 4:5 Carousel Preview (when post.carousel.slides exists)
       const stageWrap = $("previewStageWrap");
       stageWrap.replaceChildren();
-      if (!showIg) return;
-
-      const ig = STATE.selected?.infographic || {};
-      const pts = $("igPoints").value.split("\n").map((s) => s.trim()).filter(Boolean).slice(0, 4);
-
-      if (isCanva) {
-        const stage = document.createElement("div");
-        stage.className = "card-stage canva-bold";
-
-        const top = document.createElement("div");
-        top.className = "cb-top";
-        const brand = document.createElement("div");
-        brand.className = "cb-brand";
-        brand.append(document.createTextNode("LeadGenie"));
-        const bSub = document.createElement("span");
-        bSub.textContent = "Outbound AI";
-        brand.append(bSub);
-        const ring = document.createElement("div");
-        ring.className = "cb-ring";
-        ring.textContent = "→";
-        top.append(brand, ring);
-
-        const center = document.createElement("div");
-        center.className = "cb-center";
-        const headWrap = document.createElement("div");
-        const ey = document.createElement("div");
-        ey.className = "cb-eyebrow";
-        ey.textContent = $("igEyebrow").value || "DO YOU KNOW";
-        const hl = document.createElement("div");
-        hl.className = "cb-headline";
-        hl.textContent = $("igHeadline").value || "YOUR HEADLINE HERE";
-        headWrap.append(ey, hl);
-        center.append(headWrap);
-
-        if (pts.length) {
-          const bl = document.createElement("div");
-          bl.className = "cb-bullets";
-          for (const p of pts.slice(0, 3)) {
-            const row = document.createElement("div");
-            row.className = "cb-bullet";
-            const sp = document.createElement("span");
-            sp.className = "cb-spark";
-            sp.textContent = "✳";
-            const tx = document.createElement("span");
-            tx.textContent = p;
-            row.append(sp, tx);
-            bl.append(row);
-          }
-          center.append(bl);
-        }
-
-        const foot = document.createElement("div");
-        foot.className = "cb-foot";
-        const fl = document.createElement("span");
-        fl.style.color = "#e4e4e7";
-        fl.textContent = "www.leadgenie.in";
-        const fr = document.createElement("span");
-        fr.style.color = "#a5b8ff";
-        fr.style.fontWeight = "600";
-        fr.textContent = "Autonomous B2B Outbound";
-        foot.append(fl, fr);
-
-        stage.append(top, center, foot);
-        stageWrap.append(stage);
+      if (!showIg) {
+        $("previewBadge").textContent = "Text Only";
         return;
       }
 
+      const carousel = STATE.selected?.carousel;
+      if (carousel && Array.isArray(carousel.slides) && carousel.slides.length > 0) {
+        const slides = carousel.slides;
+        const idx = Math.max(0, Math.min(STATE.slideIdx, slides.length - 1));
+        STATE.slideIdx = idx;
+        const s = slides[idx];
+        const accent = carousel.accent_color || "#80D39B";
+        $("previewBadge").textContent = `4:5 Carousel (${slides.length} slides)`;
+
+        const shell = document.createElement("div");
+        shell.className = "carousel-shell";
+
+        const nav = document.createElement("div");
+        nav.className = "carousel-nav";
+        const btnPrev = document.createElement("button");
+        btnPrev.type = "button";
+        btnPrev.textContent = "← Prev Slide";
+        btnPrev.disabled = idx === 0;
+        btnPrev.addEventListener("click", () => { STATE.slideIdx = Math.max(0, idx - 1); renderPreview(); });
+
+        const counter = document.createElement("span");
+        counter.textContent = `Slide 0${idx + 1} / 0${slides.length}`;
+
+        const btnNext = document.createElement("button");
+        btnNext.type = "button";
+        btnNext.textContent = "Next Slide →";
+        btnNext.disabled = idx === slides.length - 1;
+        btnNext.addEventListener("click", () => { STATE.slideIdx = Math.min(slides.length - 1, idx + 1); renderPreview(); });
+        nav.append(btnPrev, counter, btnNext);
+
+        const card = document.createElement("div");
+        card.className = "carousel-slide";
+
+        const top = document.createElement("div");
+        top.className = "ed-top";
+        const b = document.createElement("div");
+        b.className = "ed-brand";
+        b.textContent = "LeadGenie";
+        const meta = document.createElement("div");
+        meta.className = "ed-meta";
+        const rm = document.createElement("div");
+        rm.className = "ed-read";
+        rm.style.color = accent;
+        rm.textContent = idx < slides.length - 1 ? "Swipe →" : "Follow";
+        const pg = document.createElement("div");
+        pg.className = "ed-page";
+        pg.textContent = `Page 0${idx + 1}/0${slides.length}`;
+        meta.append(rm, pg);
+        top.append(b, meta);
+
+        const mid = document.createElement("div");
+        if (s.kind === "cover") {
+          mid.className = "ed-cover";
+          if (s.line1) { const el = document.createElement("span"); el.className = "ed-italic"; el.textContent = s.line1; mid.append(el); }
+          if (s.line2) { const el = document.createElement("span"); el.className = "ed-accent"; el.style.color = accent; el.textContent = s.line2; mid.append(el); }
+          if (s.line3) { const el = document.createElement("span"); el.className = "ed-italic"; el.textContent = s.line3; mid.append(el); }
+          if (s.sticker) { const el = document.createElement("div"); el.className = "ed-sticker"; el.style.background = accent; el.textContent = s.sticker; mid.append(el); }
+          if (s.subhead) { const el = document.createElement("p"); el.className = "ed-sub"; el.textContent = s.subhead; mid.append(el); }
+        } else if (s.kind === "close") {
+          mid.className = "ed-close";
+          const h = document.createElement("div"); h.className = "ed-close-h"; h.style.color = accent; h.textContent = s.headline || "";
+          const p = document.createElement("div"); p.className = "ed-close-p"; p.textContent = s.body || "";
+          mid.append(h, p);
+        } else {
+          mid.className = "ed-body";
+          const h = document.createElement("div"); h.className = "ed-body-h"; h.style.color = accent; h.textContent = s.headline || "";
+          const p = document.createElement("div"); p.className = "ed-body-p"; p.textContent = s.body || "";
+          mid.append(h, p);
+        }
+
+        const foot = document.createElement("div");
+        foot.className = "ed-foot";
+        const rule = document.createElement("div"); rule.className = "ed-rule";
+        const row = document.createElement("div"); row.className = "ed-foot-row";
+        const hdl = document.createElement("span"); hdl.className = "ed-handle"; hdl.style.color = accent; hdl.textContent = carousel.handle || "@leadgenie.in";
+        const sv = document.createElement("span"); sv.className = "ed-save"; sv.textContent = "Save This Post 🔖";
+        row.append(hdl, sv);
+        foot.append(rule, row);
+
+        card.append(top, mid, foot);
+        shell.append(nav, card);
+        stageWrap.append(shell);
+        return;
+      }
+
+      // Executive 16:9 LeadGenie Midnight Navy preview
+      $("previewBadge").textContent = "16:9 Executive";
+
+      const tpl = $("templateSelect").value;
       const isIntel = tpl === "signal_dark";
+      const ig = STATE.selected?.infographic || {};
+      const pts = $("igPoints").value.split("\n").map((s) => s.trim()).filter(Boolean).slice(0, 4);
 
       const stage = document.createElement("div");
       stage.className = "card-stage";
