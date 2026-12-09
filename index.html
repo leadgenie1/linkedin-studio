@@ -1765,6 +1765,25 @@
       }
     }
 
+    function postTimestamp(post, preferPublished = false) {
+      const raw = preferPublished
+        ? (post?.published_at || post?.created_at)
+        : (post?.created_at || post?.published_at);
+      if (typeof raw === "string" && raw.trim()) {
+        const ms = Date.parse(raw);
+        if (!Number.isNaN(ms)) return ms;
+      }
+      return 0;
+    }
+
+    function sortPostsNewestFirst(items, preferPublished = false) {
+      return [...(items || [])].sort((a, b) => {
+        const diff = postTimestamp(b, preferPublished) - postTimestamp(a, preferPublished);
+        if (diff !== 0) return diff;
+        return String(b?.id || "").localeCompare(String(a?.id || ""));
+      });
+    }
+
     async function loadDirFromGitHub(dir) {
       try {
         const entries = await ghApi(`/contents/${dir}`);
@@ -1779,7 +1798,7 @@
             return parsed;
           })
         );
-        return items.sort((a, b) => (b.id > a.id ? 1 : -1));
+        return sortPostsNewestFirst(items, dir === "posts/published");
       } catch (_) {
         return [];
       }
@@ -1823,7 +1842,13 @@
         } else {
           const res = await fetch("./data/index.json", { cache: "no-store" });
           if (res.ok) {
-            STATE.data = await res.json();
+            const loaded = await res.json();
+            STATE.data = {
+              ...loaded,
+              drafts: sortPostsNewestFirst(loaded.drafts, false),
+              queued: sortPostsNewestFirst(loaded.queued, false),
+              published: sortPostsNewestFirst(loaded.published, true),
+            };
           } else {
             STATE.data = { drafts: [], queued: [], published: [], feedback_memory: "" };
           }
@@ -1996,7 +2021,7 @@
     function renderList() {
       const list = $("postList");
       list.replaceChildren();
-      const allItems = STATE.data[STATE.tab] || [];
+      const allItems = sortPostsNewestFirst(STATE.data[STATE.tab] || [], STATE.tab === "published");
       const q = STATE.searchQuery.trim().toLowerCase();
       const items = q
         ? allItems.filter((i) =>
