@@ -294,29 +294,31 @@
       min-inline-size: var(--target-size);
     }
 
-    .conn-pill {
-      font-size: 12px;
-      font-weight: 600;
-      padding: 5px 11px;
+    .conn-dot-btn {
+      background: transparent;
+      border: 0;
+      padding: 0;
+      min-inline-size: var(--target-size);
+      min-block-size: var(--target-size);
       border-radius: 999px;
-      border: 1px solid var(--border);
+    }
+    .conn-dot-btn:hover:not(:disabled) {
       background: var(--surface-subtle);
-      color: var(--muted);
-      min-block-size: max(32px, var(--target-size));
+      border: 0;
     }
     .conn-dot {
-      width: 7px;
-      height: 7px;
+      width: 9px;
+      height: 9px;
       border-radius: 50%;
       background: var(--muted);
-      flex-shrink: 0;
+      opacity: 0.45;
+      transition: background-color 0.15s ease, opacity 0.15s ease, box-shadow 0.15s ease;
     }
-    .conn-pill.connected {
-      color: var(--success-text);
-      background: var(--success-soft);
-      border-color: var(--success-border);
+    .conn-dot-btn.connected .conn-dot {
+      background: #22c55e;
+      opacity: 1;
+      box-shadow: 0 0 0 3px light-dark(rgba(34, 197, 94, 0.18), rgba(34, 197, 94, 0.22));
     }
-    .conn-pill.connected .conn-dot { background: var(--success-text); }
 
     /* =========================================================================
        5. WORKSPACE LAYOUT (3 CALM SURFACES, ZERO NESTED BOXES)
@@ -1042,7 +1044,6 @@
       .toolbar { gap: 6px; }
       .toolbar .btn-hide-xs-label { min-inline-size: var(--target-size); padding: 6px; }
       .toolbar-label-hide-xs { display: none; }
-      .conn-pill { padding: 4px 10px; font-size: 11.5px; }
       .panel-body { padding: 14px; }
       .panel-head { padding: 12px 14px; }
     }
@@ -1120,7 +1121,8 @@
        13. FORCED COLORS MODE
        ========================================================================= */
     @media (forced-colors: active) {
-      .panel, dialog, button, .btn-link, .conn-pill { border: 1px solid ButtonText; }
+      .panel, dialog, button, .btn-link { border: 1px solid ButtonText; }
+      .conn-dot { border: 1px solid ButtonText; }
       .tab[aria-selected="true"]::after,
       .mobile-view-tab[aria-selected="true"]::after { border-block-end: 3px solid Highlight; }
       .post-item.active { outline: 2px solid Highlight; }
@@ -1156,9 +1158,8 @@
       </div>
 
       <div class="toolbar" role="toolbar" aria-label="Studio controls">
-        <button type="button" id="connStatusBtn" class="conn-pill" aria-label="GitHub connection status, open settings">
+        <button type="button" id="connStatusBtn" class="conn-dot-btn" aria-label="GitHub connection status: Read-only. Open Settings">
           <span class="conn-dot" aria-hidden="true"></span>
-          <span id="connStatusText">Read-Only</span>
         </button>
 
         <button type="button" id="btnRefresh" class="btn-hide-xs-label" aria-label="Refresh posts">
@@ -1658,13 +1659,12 @@
 
     function updateConnBadge() {
       const btn = $("connStatusBtn");
-      const text = $("connStatusText");
       if (STATE.token) {
-        text.textContent = "Connected";
-        btn.className = "conn-pill connected";
+        btn.className = "conn-dot-btn connected";
+        btn.setAttribute("aria-label", "GitHub connected. Open Settings");
       } else {
-        text.textContent = "GitHub";
-        btn.className = "conn-pill";
+        btn.className = "conn-dot-btn";
+        btn.setAttribute("aria-label", "GitHub not connected (read-only). Open Settings");
       }
     }
 
